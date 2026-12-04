@@ -1,13 +1,6 @@
 import type { ProjectFs } from '../project-fs.js';
 import { RuleDef } from './types.js';
-import {
-  anyExists,
-  findFiles,
-  isDirectoryAt,
-  maskRSource,
-  pathExists,
-  readText,
-} from './helpers.js';
+import { anyExists, findFiles, isDirectoryAt, isGolemApp, maskRSource, pathExists, readText } from './helpers.js';
 
 function stripComments(text: string): string {
   return maskRSource(text, false);
@@ -74,7 +67,7 @@ export const shinytestRules: RuleDef[] = [
       const uiServer =
         (await pathExists(fsys, `${dirPath}/ui.R`)) &&
         (await pathExists(fsys, `${dirPath}/server.R`));
-      if (appR || uiServer) return [];
+      if (appR || uiServer || (await isGolemApp(fsys, dirPath))) return [];
       return [
         {
           id: 'shinytest-app',

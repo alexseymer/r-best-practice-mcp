@@ -20,6 +20,10 @@ are removed. The last version with them is tagged `v0.8.5-legacy`.
   points to `devtools::build_readme()`); `pkg-library-calls` also scans `tests/testthat/`; `pkg-description` reports a Title
   that starts with the package name. Texts of `pkg-coverage` (no unsourced 80%), `pkg-rbuildignore` (no unsourced
   claim), `pkg-roxygen` (`@returns`) and `pkg-license` (Apache `== 2.0`, `use_gpl_license()`) fixed.
+- Shiny practices corrected after the dossier audit: `shiny-structure` and `shinytest-app` no longer report golem apps (they have
+  no root `app.R`); `shiny-validation` counts a shinyvalidate `InputValidator` only when `$enable()` is called. Texts: `callModule()`
+  is superseded, not deprecated; `load_app_env()` is superseded by `load_app_support()`; `shinytest-recordings` is retitled
+  (prefer `expect_values()`, `record_test()` is a starting point); `shiny-readme` cites Engineering Production-Grade Shiny Apps.
 - `plumber-validation` no longer treats any `if (` as validation. A validation helper, `stopifnot()`, `req()`, or a guard such as `if (is.null(x)) stop(...)` counts; a plain `if` does not.
 - `check_project` requires an absolute `path` (`INVALID_PARAMETER`) and reports a file given in place of a folder as
   `NOT_A_FOLDER`.

@@ -1,6 +1,6 @@
 import type { ProjectFs } from '../project-fs.js';
 import { RuleDef } from './types.js';
-import { anyExists, findFiles, maskRSource, pathExists, readText } from './helpers.js';
+import { anyExists, findFiles, isGolemApp, maskRSource, pathExists, readText } from './helpers.js';
 
 const TOP_LEVEL_FILES = ['app.R', 'server.R', 'ui.R', 'global.R'];
 
@@ -51,9 +51,12 @@ const VALIDATION_PATTERNS = [
   /\breq\(/,
   /\bvalidate\w*\(/,
   /\bneed\(/,
-  /InputValidator/,
   /shinyFeedback/,
 ];
+
+/** shinyvalidate shows no message until the validator is enabled, so InputValidator alone is not validation. */
+const INPUT_VALIDATOR = /InputValidator/;
+const VALIDATOR_ENABLED = /\$enable\(/;
 
 export const shinyRules: RuleDef[] = [
   {
@@ -64,7 +67,7 @@ export const shinyRules: RuleDef[] = [
       const uiServer =
         (await pathExists(fsys, `${dirPath}/ui.R`)) &&
         (await pathExists(fsys, `${dirPath}/server.R`));
-      if (appR || uiServer) return [];
+      if (appR || uiServer || (await isGolemApp(fsys, dirPath))) return [];
       return [
         {
           id: 'shiny-structure',
@@ -102,7 +105,9 @@ export const shinyRules: RuleDef[] = [
       const sources = await loadShinySources(fsys, dirPath);
       const usesInput = sources.filter((s) => /\binput(\$|\[\[)/.test(s.code));
       if (usesInput.length === 0) return [];
-      const hasValidation = sources.some((s) => VALIDATION_PATTERNS.some((p) => p.test(s.code)));
+      const hasValidation =
+        sources.some((s) => VALIDATION_PATTERNS.some((p) => p.test(s.code))) ||
+        (sources.some((s) => INPUT_VALIDATOR.test(s.code)) && sources.some((s) => VALIDATOR_ENABLED.test(s.code)));
       if (hasValidation) return [];
       return [
         {
@@ -111,7 +116,7 @@ export const shinyRules: RuleDef[] = [
           category: 'structure',
           file: usesInput[0].file,
           message:
-            'Consider validating user inputs: the app reads input values but never uses req(), validate()/need(), shinyvalidate or shinyFeedback',
+            'Consider validating user inputs: the app reads input values but never uses req(), validate()/need(), an enabled shinyvalidate InputValidator (iv$enable()) or shinyFeedback',
           details: `Files reading input: ${usesInput
             .slice(0, 5)
             .map((s) => fsys.relative(dirPath, s.file))

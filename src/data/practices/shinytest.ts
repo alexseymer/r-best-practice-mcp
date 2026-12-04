@@ -35,14 +35,14 @@ myapp/
   },
   {
     id: 'shinytest-recordings',
-    title: 'Create test recordings with record_test()',
+    title: 'Test the app with shinytest2 and AppDriver',
     workflow: 'shinytest',
     category: 'testing',
     severity: 'recommended',
     enforcement: 'automated',
-    description: 'Use shinytest2::record_test() to record interactive user workflows',
+    description: 'Write app-level tests with shinytest2::AppDriver; record_test() is a good way to start',
     details:
-      'Recording a session captures real user interactions and expected values without hand-writing driver code. Run shinytest2::record_test() in the app directory, interact with the app, and save the generated test, which is written to tests/testthat/test-shinytest2.R. The automated check is a keyword heuristic: it flags projects where no .R file anywhere under tests/ (comments ignored) contains one of AppDriver$new(, test_app(, record_test(, recordTest(, ShinyDriver$new( or testApp(. The shinytest2 APIs are AppDriver$new, test_app and record_test; recordTest, ShinyDriver$new and testApp belong to the legacy shinytest package. It does not check that the tests make meaningful assertions.',
+      'Recording a session with shinytest2::record_test() is a good way to start: it captures real user interactions and writes a test to tests/testthat/test-shinytest2.R without hand-written driver code. Then edit the test. Prefer assertions on values (expect_values()) over screenshots: the shinytest2 guide calls expect_values() the preferred method and screenshots the most brittle. The automated check is a keyword heuristic: it flags projects where no .R file anywhere under tests/ (comments ignored) contains one of AppDriver$new(, test_app(, record_test(, recordTest(, ShinyDriver$new( or testApp(. The shinytest2 APIs are AppDriver$new, test_app and record_test; recordTest, ShinyDriver$new and testApp belong to the legacy shinytest package. It does not check that the tests make meaningful assertions.',
     badExample: `# tests/testthat/test-math.R
 test_that("math works", {
   expect_equal(1 + 1, 2)
@@ -138,7 +138,7 @@ jobs:
     enforcement: 'automated',
     description: 'The project needs a Shiny app to test: app.R, or both ui.R and server.R',
     details:
-      'The driver launches the app from its directory, so the project must contain an app that starts on its own. Keep app.R (ending in shinyApp()) or the pair ui.R and server.R at the root of the tested directory. The automated check passes when app.R exists, or when both ui.R and server.R exist, in the project root; it reports a project with neither and does not check that the app actually starts.',
+      'The driver launches the app from its directory, so the project must contain an app that starts on its own. Keep app.R (ending in shinyApp()) or the pair ui.R and server.R at the root of the tested directory. The automated check passes when app.R exists, or when both ui.R and server.R exist, in the project root; it reports a project with neither and does not check that the app actually starts. A golem app is exempt (R/app_ui.R and R/app_server.R, or inst/golem-config.yml).',
     badExample: `tests/
   shinytest/
     mytest.R
@@ -169,7 +169,7 @@ test_that("the app starts", {
     enforcement: 'automated',
     description: 'Keep shared test setup in tests/testthat/setup-shinytest2.R',
     details:
-      "Shared setup such as attaching packages, setting options or creating fixture data belongs in one place so every test starts from the same state. With shinytest2, tests/testthat/setup-shinytest2.R is loaded by testthat before the tests, and shinytest2::load_app_env() there makes the functions in the app's R/ directory and global.R available to the tests. The automated check applies when tests/testthat/ or tests/shinytest/ exists and passes if any of these files exists: tests/testthat/setup-shinytest2.R, tests/testthat/setup-shinytest.R, tests/testthat/setup.R, tests/setup.R or the legacy tests/shinytest/setup.R. It does not check the content.",
+      "Shared setup such as attaching packages, setting options or creating fixture data belongs in one place so every test starts from the same state. With shinytest2, tests/testthat/setup-shinytest2.R is loaded by testthat before the tests, and shinytest2::load_app_support() there makes the functions in the app's R/ directory and global.R available to the tests (load_app_env() is superseded by it). The automated check applies when tests/testthat/ or tests/shinytest/ exists and passes if any of these files exists: tests/testthat/setup-shinytest2.R, tests/testthat/setup-shinytest.R, tests/testthat/setup.R, tests/setup.R or the legacy tests/shinytest/setup.R. It does not check the content.",
     badExample: `# tests/testthat/test-shinytest2.R and every other test file
 library(shinytest2)
 source("../../R/helpers.R")
@@ -187,7 +187,7 @@ test_that("the app loads", {
 })`,
     tags: ['shinytest', 'setup'],
     references: [
-      'https://rstudio.github.io/shinytest2/reference/load_app_env.html',
+      'https://rstudio.github.io/shinytest2/reference/load_app_support.html',
       'https://rstudio.github.io/shinytest2/reference/AppDriver.html',
     ],
   },
