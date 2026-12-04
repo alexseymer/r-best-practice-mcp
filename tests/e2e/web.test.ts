@@ -4,10 +4,16 @@
 import zlib from 'zlib';
 import { AddressInfo } from 'net';
 import { createHttpServer } from '../../src/http-server';
+import { kb } from '../../src/data/knowledge-base';
 import { createWebRoutes } from '../../src/web/routes';
 import { INDEX_HTML } from '../../src/web/index-html';
 import { APP_CSS } from '../../src/web/app-css';
 import { APP_JS } from '../../src/web/app-js';
+
+// Counts come from the knowledge base, so adding a practice does not break these tests.
+const ALL_PRACTICES = kb.listPractices({}).practices;
+const TOTAL = ALL_PRACTICES.length;
+const AUTOMATED = ALL_PRACTICES.filter((p) => p.enforcement === 'automated').length;
 
 async function start() {
   const options = {
@@ -143,8 +149,8 @@ describe('web page', () => {
       const res = await fetch(`${app.url}/api/practices`);
       expect(res.status).toBe(200);
       const body = await res.json();
-      expect(body.count).toBe(73);
-      expect(body.practices).toHaveLength(73);
+      expect(body.count).toBe(TOTAL);
+      expect(body.practices).toHaveLength(TOTAL);
       const sample = body.practices.find((p: any) => p.id === 'pkg-license');
       expect(sample).toMatchObject({
         id: 'pkg-license',
@@ -168,7 +174,7 @@ describe('web page', () => {
         version: '9.9.9',
         mode: 'remote',
         build: { commit: 'abc1234def', builtAt: '2026-11-23T10:00:00Z' },
-        practices: { total: 73, automated: 62, guidance: 11 },
+        practices: { total: TOTAL, automated: AUTOMATED, guidance: TOTAL - AUTOMATED },
         endpoints: { mcp: '/mcp', health: '/health' },
         localInstall: { package: 'github:example/pkg', bin: 'r-best-practices-mcp' },
         limits: { rateLimitPerMinute: 60, maxFiles: 300, maxFileBytes: 200000, maxTotalBytes: 1000000 },

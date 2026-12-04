@@ -14,15 +14,43 @@ describe('package rules', () => {
       expect(await idsFor(dir, 'package')).toContain('pkg-readme');
     });
 
-    it.each(['README.md', 'README.Rmd'])('is satisfied by %s', async (name) => {
+    it('is satisfied by README.md', async () => {
       createFile(dir, 'DESCRIPTION', 'Package: demo\nVersion: 0.1.0\n');
-      createFile(dir, name, '# demo\n');
+      createFile(dir, 'README.md', '# demo\n');
+      expect(await idsFor(dir, 'package')).not.toContain('pkg-readme');
+    });
+
+    it('is not satisfied by README.Rmd alone and says to render it', async () => {
+      createFile(dir, 'DESCRIPTION', 'Package: demo\nVersion: 0.1.0\n');
+      createFile(dir, 'README.Rmd', '# demo\n');
+      const finding = (await findingsFor(dir, 'package')).find((f) => f.id === 'pkg-readme');
+      expect(finding?.message).toContain('README.Rmd');
+      expect(finding?.suggestions?.join(' ')).toContain('build_readme');
+    });
+
+    it('is satisfied by README.Rmd together with the rendered README.md', async () => {
+      createFile(dir, 'DESCRIPTION', 'Package: demo\nVersion: 0.1.0\n');
+      createFile(dir, 'README.Rmd', '# demo\n');
+      createFile(dir, 'README.md', '# demo\n');
       expect(await idsFor(dir, 'package')).not.toContain('pkg-readme');
     });
   });
 
   describe('pkg-library-calls', () => {
     const desc = 'Package: demo\nVersion: 0.1.0\n';
+    it('also reports library() in tests/testthat/ files', async () => {
+      createFile(dir, 'DESCRIPTION', desc);
+      createFile(dir, 'tests/testthat/test-a.R', 'library(dplyr)\ntest_that("x", expect_true(TRUE))\n');
+      const finding = (await findingsFor(dir, 'package')).find((f) => f.id === 'pkg-library-calls');
+      expect(finding?.file).toContain('test-a.R');
+    });
+
+    it('allows library(testthat) in tests/testthat.R', async () => {
+      createFile(dir, 'DESCRIPTION', desc);
+      createFile(dir, 'tests/testthat.R', 'library(testthat)\nlibrary(demo)\ntest_check("demo")\n');
+      expect(await idsFor(dir, 'package')).not.toContain('pkg-library-calls');
+    });
+
     it.each(['library', 'require'])('reports %s() in R/', async (fn) => {
       createFile(dir, 'DESCRIPTION', desc);
       createFile(dir, 'R/a.R', `f <- function() 1\n${fn}(dplyr)\n`);

@@ -8,9 +8,9 @@ export const packagePractices: Practice[] = [
     category: 'documentation',
     severity: 'important',
     enforcement: 'automated',
-    description: "Document functions with #' @param, #' @return, #' @export",
+    description: "Document functions with #' @param, #' @return (or #' @returns) and #' @export",
     details:
-      "Keeping documentation next to the code means it is updated together with the function, and roxygen2 generates the man/*.Rd files and NAMESPACE entries for you. Describe every parameter, the return value and at least one example. The automated check only reports a package in which none of the .R files directly under R/ (subdirectories are not searched) contains a roxygen comment line, i.e. a line starting with #' (leading whitespace allowed). One such line anywhere is enough to pass, and it stays silent when R/ has no .R files or a file cannot be read; it does not judge how complete the documentation is.",
+      "Keeping documentation next to the code means it is updated together with the function, and roxygen2 generates the man/*.Rd files and NAMESPACE entries for you. Describe every parameter, the return value (@return or @returns) and at least one example. The automated check only reports a package in which none of the .R files directly under R/ (subdirectories are not searched) contains a roxygen comment line, i.e. a line starting with #' (leading whitespace allowed). One such line anywhere is enough to pass, and it stays silent when R/ has no .R files or a file cannot be read; it does not judge how complete the documentation is.",
     badExample: `# R/stats.R
 # Computes the standard error
 se <- function(x, na.rm = FALSE) {
@@ -173,7 +173,7 @@ vignette: >
     enforcement: 'automated',
     description: 'Include installation, basic usage, and example',
     details:
-      'The README is the first thing people see on GitHub and CRAN, so it should say what the package does, how to install it and show a short working example. Write it as README.Rmd and knit it with devtools::build_readme() so the example output stays correct. The automated check only verifies that README.md or README.Rmd exists in the project root; it does not read the content.',
+      'The README is the first thing people see on GitHub and CRAN, so it should say what the package does, how to install it and show a short working example. Write it as README.Rmd and render it with devtools::build_readme() so the example output stays correct, and commit the rendered README.md. The automated check requires a README.md in the project root; a README.Rmd alone does not pass, because the Rmd is only the source. It does not read the content.',
     badExample: `mypkg/
   DESCRIPTION
   R/
@@ -196,7 +196,10 @@ library(mypkg)
 se(c(1, 2, 3, 4))
 \`\`\``,
     tags: ['readme', 'documentation'],
-    references: ['https://r-pkgs.org/other-markdown.html'],
+    references: [
+      'https://r-pkgs.org/other-markdown.html',
+      'https://devguide.ropensci.org/pkg_building.html',
+    ],
   },
   {
     id: 'pkg-license',
@@ -208,7 +211,7 @@ se(c(1, 2, 3, 4))
     description:
       'Set the License field in DESCRIPTION, with a LICENSE file when it says file LICENSE',
     details:
-      'Without a license nobody else may legally use or modify your code. Pick a license with usethis (for example usethis::use_mit_license()), which fills in the License field of DESCRIPTION and creates the LICENSE file. Licenses such as MIT and BSD need a short template file, so DESCRIPTION says License: MIT + file LICENSE; well-known licenses such as GPL-3 or Apache License (>= 2) are written by name and need no LICENSE file. The automated check reports a DESCRIPTION without a License field, and a License field that says file LICENSE (or file LICENCE) when none of LICENSE, LICENSE.md, LICENCE or LICENCE.md exists in the package root. It does not validate the license name or the file contents.',
+      'Without a license nobody else may legally use or modify your code. Pick a license with usethis (for example usethis::use_mit_license()), which fills in the License field of DESCRIPTION and creates the files it needs. Licenses such as MIT and BSD need a short template file, so DESCRIPTION says License: MIT + file LICENSE, and that file must be named LICENSE and hold YEAR and COPYRIGHT HOLDER. LICENSE.md is a different file: it holds the full license text for GitHub readers and is left out of the built package, so it does not satisfy file LICENSE. Well-known licenses such as GPL-3 or Apache License (== 2.0) are written by name and need no LICENSE file (usethis has use_gpl_license() and use_apache_license()). The automated check reports a DESCRIPTION without a License field, and a License field that says file LICENSE (or file LICENCE) when neither a LICENSE nor a LICENCE file exists in the package root; a LICENSE.md alone does not count. It does not validate the license name or the file contents.',
     badExample: `Package: mypkg
 Version: 0.1.0
 License: file LICENSE
@@ -219,9 +222,11 @@ usethis::use_mit_license("Ada Lovelace")
 # DESCRIPTION
 License: MIT + file LICENSE
 
-# LICENSE (the file the License field points to)
+# LICENSE (the short file the License field points to)
 YEAR: 2026
 COPYRIGHT HOLDER: Ada Lovelace
+
+# LICENSE.md is optional: the full text for GitHub readers, not part of the built package
 
 # Licenses written by name need no LICENSE file, e.g.
 # License: GPL (>= 3)`,
@@ -256,14 +261,14 @@ usethis::use_github_action("check-standard")
   },
   {
     id: 'pkg-coverage',
-    title: 'Aim for test coverage > 80%',
+    title: 'Measure test coverage and close important gaps',
     workflow: 'package',
     category: 'testing',
     severity: 'recommended',
     enforcement: 'guidance',
-    description: 'Use covr package to measure and improve test coverage',
+    description: 'Use the covr package to measure test coverage and look at the untested code',
     details:
-      'Coverage shows which lines of your package are never executed by the tests, pointing at untested behavior. Measure it with the covr package, inspect the report for important gaps, and treat a threshold such as 80% as a guide rather than a goal in itself. This is guidance only; the validator does not run tests and cannot compute coverage.',
+      'Coverage shows which lines of your package are never executed by the tests, pointing at untested behavior. Measure it with the covr package, inspect the report for important gaps, and treat any threshold as a guide rather than a goal in itself (the rOpenSci package review uses 75%). This is guidance only; the validator does not run tests and cannot compute coverage.',
     badExample: `# Tests exist but nobody knows what they cover
 devtools::test()
 # no coverage measured, large untested branches go unnoticed`,
@@ -277,7 +282,11 @@ covr::report(cov)
 # Track it in CI
 usethis::use_coverage()`,
     tags: ['testing', 'coverage'],
-    references: ['https://covr.r-lib.org/', 'https://r-pkgs.org/testing-design.html'],
+    references: [
+      'https://covr.r-lib.org/',
+      'https://r-pkgs.org/testing-design.html',
+      'https://devguide.ropensci.org/pkg_building.html',
+    ],
   },
   {
     id: 'pkg-structure',
@@ -315,7 +324,7 @@ usethis::use_coverage()`,
     enforcement: 'automated',
     description: 'Declare dependencies in DESCRIPTION and NAMESPACE instead of attaching packages',
     details:
-      "library() and require() attach a package to the user's search path as a side effect and hide the dependency from R CMD check. Declare it under Imports in DESCRIPTION and call it as pkg::fun() or with an @importFrom tag. This is a heuristic: it scans the files directly in R/, ignores comments and the text inside strings, and reports one finding for the first call to library() or require(). requireNamespace() is fine and is not flagged.",
+      "library() and require() attach a package to the user's search path as a side effect and hide the dependency from R CMD check. Declare it under Imports in DESCRIPTION and call it as pkg::fun() or with an @importFrom tag. This is a heuristic: it scans the files directly in R/ and in tests/testthat/ (not tests/testthat.R, which is where library(testthat) belongs), ignores comments and the text inside strings, and reports one finding for the first call to library() or require(). requireNamespace() is fine and is not flagged.",
     badExample: `# R/plots.R
 library(ggplot2)
 plot_it <- function(df) ggplot(df, aes(x, y)) + geom_point()`,
@@ -336,7 +345,7 @@ plot_it <- function(df) {
     enforcement: 'automated',
     description: 'Files that are not part of the package must be listed in .Rbuildignore',
     details:
-      'Files such as the .Rproj file, .github/, README.Rmd, cran-comments.md or _pkgdown.yml are not part of an installed package. Without .Rbuildignore, R CMD check reports them as non-standard files. The check runs once DESCRIPTION is present and reports when one of those files exists next to it but .Rbuildignore does not.',
+      'Files such as the .Rproj file, .github/, README.Rmd, cran-comments.md or _pkgdown.yml are development files, not part of the package users install. Without .Rbuildignore they are bundled into the built package. List them there, one regular expression per line, anchored with ^ and $. The check runs once DESCRIPTION is present and reports when one of those files exists next to it but .Rbuildignore does not.',
     badExample: `mypkg/
   DESCRIPTION
   mypkg.Rproj

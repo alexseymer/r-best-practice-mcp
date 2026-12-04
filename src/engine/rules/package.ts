@@ -27,6 +27,11 @@ async function rSourceFiles(fsys: ProjectFs, dirPath: string): Promise<string[]>
   return findFiles(fsys, fsys.join(dirPath, 'R'), /\.[Rr]$/, { recursive: false });
 }
 
+/** Test files below tests/testthat/. tests/testthat.R is outside this folder: it may call library(testthat). */
+async function testFiles(fsys: ProjectFs, dirPath: string): Promise<string[]> {
+  return findFiles(fsys, fsys.join(dirPath, 'tests', 'testthat'), /\.[Rr]$/, { recursive: false });
+}
+
 /** Full value of a DESCRIPTION field, including its indented continuation lines. */
 function fieldValue(desc: string, field: string): string | undefined {
   const match = new RegExp(`^${field}:[ \\t]*(.*(?:\\r?\\n[ \\t]+.*)*)`, 'm').exec(desc.replace(/\r/g, ''));
@@ -67,6 +72,7 @@ export function lowercaseTitleWords(title: string): string[] {
 function descriptionStyleFindings(desc: string): Finding[] {
   const out: Finding[] = [];
   const title = fieldValue(desc, 'Title') ?? '';
+  const packageName = fieldValue(desc, 'Package') ?? '';
   const description = fieldValue(desc, 'Description') ?? '';
   const add = (message: string, suggestion: string) =>
     out.push({
@@ -92,6 +98,12 @@ function descriptionStyleFindings(desc: string): Finding[] {
       add(
         `Consider title case for Title: capitalise ${lowercase.slice(0, 5).join(', ')}${lowercase.length > 5 ? ', ...' : ''}`,
         'Capitalise the main words, keep small words such as "for" and "of" lowercase, and put software names in single quotes',
+      );
+    }
+    if (packageName !== '' && new RegExp(`^${packageName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Za-z0-9.])`, 'i').test(title)) {
+      add(
+        'Consider a Title that does not start with the package name',
+        'The package name is already in the Package field; say what the package does instead',
       );
     }
     if (/^(a|an|the|this)\s+package\b/i.test(title)) {
@@ -204,17 +216,22 @@ export const packageRules: RuleDef[] = [
         ];
       }
       if (!/file\s+LICEN[CS]E/.test(licenseMatch[1])) return [];
-      if (await anyExists(fsys, dirPath, ['LICENSE', 'LICENSE.md', 'LICENCE', 'LICENCE.md'])) {
+      // LICENSE.md is the full-text copy for GitHub readers and is left out of the built package; only the short
+      // LICENSE stub (YEAR and COPYRIGHT HOLDER) is what `file LICENSE` points to.
+      if (await anyExists(fsys, dirPath, ['LICENSE', 'LICENCE'])) {
         return [];
       }
+      const onlyMarkdown = await anyExists(fsys, dirPath, ['LICENSE.md', 'LICENCE.md']);
       return [
         {
           id: 'pkg-license',
           severity: 'critical',
           category: 'structure',
-          message: 'DESCRIPTION references "file LICENSE" but no LICENSE file exists',
+          message: onlyMarkdown
+            ? 'DESCRIPTION references "file LICENSE" but only LICENSE.md exists; add the short LICENSE file as well'
+            : 'DESCRIPTION references "file LICENSE" but no LICENSE file exists',
           suggestions: [
-            'Create the LICENSE file referenced by DESCRIPTION',
+            'Create the LICENSE file referenced by DESCRIPTION, with YEAR and COPYRIGHT HOLDER (LICENSE.md is only the full-text copy)',
             'Or use a standard license such as License: MIT + file LICENSE via usethis::use_mit_license()',
           ],
         },
@@ -225,7 +242,19 @@ export const packageRules: RuleDef[] = [
     id: 'pkg-readme',
     workflows: ['package'],
     async run({ dirPath, fsys }) {
-      if (await anyExists(fsys, dirPath, ['README.md', 'README.Rmd'])) return [];
+      if (await pathExists(fsys, `${dirPath}/README.md`)) return [];
+      // An Rmd is only the source; the rendered README.md is what GitHub and CRAN show.
+      if (await pathExists(fsys, `${dirPath}/README.Rmd`)) {
+        return [
+          {
+            id: 'pkg-readme',
+            severity: 'recommended',
+            category: 'documentation',
+            message: 'Package has README.Rmd but no rendered README.md',
+            suggestions: ['Render it with devtools::build_readme() and commit the resulting README.md'],
+          },
+        ];
+      }
       return [
         {
           id: 'pkg-readme',
@@ -233,7 +262,7 @@ export const packageRules: RuleDef[] = [
           category: 'documentation',
           message: 'Package has no README.md',
           suggestions: [
-            'Add README.md (or README.Rmd) describing what the package does and how to install it',
+            'Add README.md (write it as README.Rmd and render it with devtools::build_readme()) describing what the package does and how to install it',
           ],
         },
       ];
@@ -311,7 +340,8 @@ export const packageRules: RuleDef[] = [
     id: 'pkg-library-calls',
     workflows: ['package'],
     async run({ dirPath, fsys }) {
-      for (const file of await rSourceFiles(fsys, dirPath)) {
+      const files = [...(await rSourceFiles(fsys, dirPath)), ...(await testFiles(fsys, dirPath))];
+      for (const file of files) {
         const text = await readText(fsys, file);
         if (text === null) continue;
         const code = maskRSource(stripBom(text), true);

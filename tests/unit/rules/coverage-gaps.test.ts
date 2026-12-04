@@ -221,6 +221,18 @@ describe('rules without a named test: violation and clean project', () => {
       expect(await idsFor(dir, 'package')).not.toContain('pkg-description');
     });
 
+    it('reports a Title that starts with the package name', async () => {
+      write({ DESCRIPTION: withField('Title', 'Demo Tools for Data') });
+      const found = (await findingsFor(dir, 'package')).filter((f) => f.id === 'pkg-description');
+      expect(found).toHaveLength(1);
+      expect(found[0].message).toContain('package name');
+    });
+
+    it('does not mistake a longer word for the package name', async () => {
+      write({ DESCRIPTION: withField('Title', 'Demographics Tools for Data') });
+      expect(await idsFor(dir, 'package')).not.toContain('pkg-description');
+    });
+
     it('is silent on a well-formed DESCRIPTION', async () => {
       write({ DESCRIPTION: DESCRIPTION_OK });
       expect(await idsFor(dir, 'package')).not.toContain('pkg-description');
