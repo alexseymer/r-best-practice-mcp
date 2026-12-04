@@ -6,6 +6,7 @@ import { analysisRules } from './analysis.js';
 import { blogdownRules } from './blogdown.js';
 import { bookdownRules } from './bookdown.js';
 import { packageRules } from './package.js';
+import { packageCheckRules } from './package-checks.js';
 import { plumberRules } from './plumber.js';
 import { quartoRules } from './quarto.js';
 import { renvRules } from './renv.js';
@@ -21,6 +22,7 @@ export const ALL_RULES: RuleDef[] = [
   ...rmarkdownRules,
   ...shinyRules,
   ...packageRules,
+  ...packageCheckRules,
   ...renvRules,
   ...targetsRules,
   ...plumberRules,

@@ -7,6 +7,7 @@ export function generatePackage(options: TemplateGeneratorOptions): {
   const projectName = options.projectName || 'mypackage';
   const authorName = options.authorName || 'Author Name';
   const authorEmail = options.authorEmail || 'author@example.com';
+  const year = new Date().getFullYear();
 
   return {
     files: [
@@ -18,7 +19,7 @@ Title: Utility Functions
 Description: A longer description of what your package does.
     It can span multiple lines.
 Authors@R:
-    person("${authorName}", "${authorEmail}", role = c("aut", "cre"))
+    person(given = "${authorName}", email = "${authorEmail}", role = c("aut", "cre"))
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
@@ -28,13 +29,21 @@ Imports:
     cli
 Suggests:
     testthat (>= 3.0.0)
+Config/testthat/edition: 3
 `,
       },
       {
         path: 'LICENSE',
-        content: `MIT License
+        content: `YEAR: ${year}
+COPYRIGHT HOLDER: ${authorName}
+`,
+      },
+      {
+        // The full text for GitHub readers; it is not part of the built package (see .Rbuildignore).
+        path: 'LICENSE.md',
+        content: `# MIT License
 
-Copyright (c) 2026 ${authorName}
+Copyright (c) ${year} ${authorName}
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -50,6 +59,10 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
 `,
+      },
+      {
+        path: '.Rbuildignore',
+        content: '^LICENSE\\.md$\n',
       },
       {
         path: 'R/hello.R',
@@ -124,6 +137,14 @@ To check the package:
 \`\`\`r
 devtools::check()
 \`\`\`
+`,
+      },
+      {
+        path: 'tests/testthat.R',
+        content: `library(testthat)
+library(${projectName})
+
+test_check("${projectName}")
 `,
       },
       {

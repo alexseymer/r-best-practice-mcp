@@ -38,6 +38,15 @@ are removed. The last version with them is tagged `v0.8.5-legacy`.
   (raw data needs no version tracking; the unsourced "ignore outputs" and "Git LFS or DVC" advice is gone), `renv-snapshot`
   describes the snapshot types and timing, `targets-dependencies` and `targets-branching` drop claims the sources do not make,
   and `rscript-header` no longer asks for author and date.
+- Seven new package practices from the dossier (Tier A), which stand in for parts of `R CMD check`:
+  `pkg-undeclared-namespace-use` (a `pkg::` call whose package is not in DESCRIPTION; `:::` to another package as a
+  recommendation), `pkg-mit-license-stub` (the `MIT`/`BSD + file LICENSE` stub holds only `YEAR` and `COPYRIGHT HOLDER`),
+  `pkg-testthat-runner` (`tests/testthat.R` with `test_check()`), `pkg-authors-cre-email` (one maintainer with an email, and an
+  author), `pkg-depends-packages` (packages in `Imports`, not `Depends`), `pkg-rd-value` (a `\value` section in every Rd file for
+  a function) and `pkg-testthat-in-suggests` (testthat, knitr, rmarkdown and `VignetteBuilder` declared when used).
+- The package template is corrected so that it follows these rules: the maintainer's email is a named `email =` argument (it was
+  passed as the family name), `LICENSE` is the short stub with `LICENSE.md` for the full text and an `.Rbuildignore`, the
+  year is the current year, and `tests/testthat.R` and `Config/testthat/edition: 3` are added.
 - `plumber-validation` no longer treats any `if (` as validation. A validation helper, `stopifnot()`, `req()`, or a guard such as `if (is.null(x)) stop(...)` counts; a plain `if` does not.
 - `check_project` requires an absolute `path` (`INVALID_PARAMETER`) and reports a file given in place of a folder as
   `NOT_A_FOLDER`.
