@@ -13,6 +13,7 @@ import { renvRules } from './renv.js';
 import { rmarkdownRules } from './rmarkdown.js';
 import { rscriptRules } from './rscript.js';
 import { shinyRules } from './shiny.js';
+import { shinySecurityRules } from './shiny-security.js';
 import { shinytestRules } from './shinytest.js';
 import { targetsRules } from './targets.js';
 
@@ -21,6 +22,7 @@ export const ALL_RULES: RuleDef[] = [
   ...quartoRules,
   ...rmarkdownRules,
   ...shinyRules,
+  ...shinySecurityRules,
   ...packageRules,
   ...packageCheckRules,
   ...renvRules,

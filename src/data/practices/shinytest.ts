@@ -191,4 +191,24 @@ test_that("the app loads", {
       'https://rstudio.github.io/shinytest2/reference/AppDriver.html',
     ],
   },
+  {
+    id: 'shinytest-superseded-load-app-env',
+    title: 'Use load_app_support() instead of load_app_env()',
+    workflow: 'shinytest',
+    category: 'testing',
+    severity: 'recommended',
+    enforcement: 'automated',
+    description: 'load_app_env() is superseded by load_app_support(), local_app_support() and with_app_support()',
+    details:
+      'shinytest2::load_app_env() makes the functions in the app R/ folder and global.R available to the tests. It is superseded by load_app_support(), with local_app_support() and with_app_support() for use inside a test. The automated check reports the first R file under tests/ (comments and strings ignored) that calls load_app_env(). It applies to shinytest2 projects and to Shiny apps that have tests.',
+    badExample: `# tests/testthat/setup-shinytest2.R
+shinytest2::load_app_env()`,
+    goodExample: `# tests/testthat/setup-shinytest2.R
+shinytest2::load_app_support()`,
+    tags: ['shinytest2', 'testing', 'deprecated'],
+    references: [
+      'https://rstudio.github.io/shinytest2/reference/load_app_env.html',
+      'https://rstudio.github.io/shinytest2/reference/load_app_support.html',
+    ],
+  },
 ];

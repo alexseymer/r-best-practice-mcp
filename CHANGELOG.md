@@ -44,6 +44,13 @@ are removed. The last version with them is tagged `v0.8.5-legacy`.
   `pkg-testthat-runner` (`tests/testthat.R` with `test_check()`), `pkg-authors-cre-email` (one maintainer with an email, and an
   author), `pkg-depends-packages` (packages in `Imports`, not `Depends`), `pkg-rd-value` (a `\value` section in every Rd file for
   a function) and `pkg-testthat-in-suggests` (testthat, knitr, rmarkdown and `VignetteBuilder` declared when used).
+- Six new Shiny practices from the dossier (Tier A), all heuristics, so all `recommended` and worded "Consider ...":
+  `shiny-no-hardcoded-secrets` (a password, token or API key set to a string literal, or a `.Renviron` that is not ignored),
+  `shiny-sql-injection` (a query passed to `dbGetQuery()`, `dbExecute()` and the like that is built with `paste()`, `sprintf()` or
+  `glue()` from non-constant parts), `shiny-no-eval-input` (`parse()` or `eval(parse())` given `input$...`),
+  `shiny-no-source-upload` (`source()`, `render()` and the like given an uploaded file's `$datapath`), `shiny-module-server`
+  (`callModule()` is superseded by `moduleServer()`) and `shinytest-superseded-load-app-env` (`load_app_env()` is superseded by
+  `load_app_support()`).
 - The package template is corrected so that it follows these rules: the maintainer's email is a named `email =` argument (it was
   passed as the family name), `LICENSE` is the short stub with `LICENSE.md` for the full text and an `.Rbuildignore`, the
   year is the current year, and `tests/testthat.R` and `Config/testthat/edition: 3` are added.

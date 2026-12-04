@@ -257,4 +257,122 @@ myapp/
       'https://mastering-shiny.org/basic-app.html',
     ],
   },
+  {
+    id: 'shiny-no-hardcoded-secrets',
+    title: 'Keep credentials out of the app code',
+    workflow: 'shiny',
+    category: 'security',
+    severity: 'recommended',
+    enforcement: 'automated',
+    description: 'Read passwords, tokens and API keys from the environment, not from string literals in the source',
+    details:
+      'Passwords, tokens and API keys in the source end up in version control and in every copy of the app. Read them at run time with Sys.getenv(), the config package or keyring, and keep local values in an .Renviron that is not committed. This is a heuristic: it scans app.R, ui.R, server.R, global.R and R/*.R (comments ignored) for a name that ends in password, passwd, pwd, secret, token or api_key (any case) that is set with <- or = to a string literal of at least four characters. Placeholders such as changeme or your_key, and values with spaces (labels and messages), are skipped. It also reports a project that has a .Renviron that .gitignore does not list. It cannot see a secret that is built or read from a file that is committed.',
+    badExample: `# server.R
+con <- DBI::dbConnect(RPostgres::Postgres(),
+  host = "db.example.org",
+  password = "s3cr3t-prod-pw")`,
+    goodExample: `# server.R
+con <- DBI::dbConnect(RPostgres::Postgres(),
+  host = Sys.getenv("DB_HOST"),
+  password = Sys.getenv("DB_PASSWORD"))
+
+# .Renviron (listed in .gitignore, not committed)
+# DB_PASSWORD=...`,
+    tags: ['security', 'secrets', 'shiny'],
+    references: ['https://mastering-shiny.org/scaling-security.html'],
+  },
+  {
+    id: 'shiny-sql-injection',
+    title: 'Do not build SQL queries with paste(), sprintf() or glue()',
+    workflow: 'shiny',
+    category: 'security',
+    severity: 'recommended',
+    enforcement: 'automated',
+    description: 'Pass user values to the database as query parameters, not by pasting them into the SQL text',
+    details:
+      'A query built by pasting user input into the SQL text lets a user change the query (SQL injection). Pass values as parameters (DBI::dbGetQuery(con, "... WHERE id = ?", params = list(id))) or build the query with glue::glue_sql(), which quotes values. This is a heuristic: it looks at the arguments of dbGetQuery(), dbExecute(), dbSendQuery(), dbSendStatement() and dbSendUpdate() in app.R, ui.R, server.R, global.R and R/*.R (comments ignored) and reports a call whose arguments contain paste(), paste0(), sprintf() or glue() with something other than string literals inside. A query built in a variable first and passed on is not seen.',
+    badExample: `# server.R
+rows <- DBI::dbGetQuery(con,
+  paste0("SELECT * FROM orders WHERE customer = '", input$customer, "'"))`,
+    goodExample: `# server.R
+rows <- DBI::dbGetQuery(con,
+  "SELECT * FROM orders WHERE customer = ?",
+  params = list(input$customer))`,
+    tags: ['security', 'sql', 'database'],
+    references: ['https://mastering-shiny.org/scaling-security.html'],
+  },
+  {
+    id: 'shiny-no-eval-input',
+    title: 'Never evaluate user input as code',
+    workflow: 'shiny',
+    category: 'security',
+    severity: 'recommended',
+    enforcement: 'automated',
+    description: 'Do not pass input$... to parse() and eval(): the user could run any R code on the server',
+    details:
+      'Text from an input that is turned into code with parse() and run with eval() lets a user run any R code on the server. Map the input to a fixed set of allowed choices, for example with switch(), or validate it against an allow-list before you use it. This is a heuristic: it reports a parse(text = ...) or eval(parse(...)) call in app.R, ui.R, server.R, global.R or R/*.R (comments ignored) whose arguments contain input$ or input[[. A value that reaches parse() through another variable is not seen.',
+    badExample: `# server.R
+output$result <- renderPrint({
+  eval(parse(text = input$formula))
+})`,
+    goodExample: `# server.R
+output$result <- renderPrint({
+  fn <- switch(input$summary, mean = mean, median = median)
+  fn(data()$value)
+})`,
+    tags: ['security', 'eval', 'input'],
+    references: ['https://mastering-shiny.org/scaling-security.html'],
+  },
+  {
+    id: 'shiny-no-source-upload',
+    title: 'Do not run an uploaded file with source() or render()',
+    workflow: 'shiny',
+    category: 'security',
+    severity: 'recommended',
+    enforcement: 'automated',
+    description: 'Read an uploaded file as data. Never pass its $datapath to source(), sys.source(), render() or quarto_render()',
+    details:
+      'A file a user uploads is chosen by the user. Running it with source() or rendering it executes the code in it on the server. Read uploads as data (for example read.csv() or readRDS() for formats you trust) and never as code. This is a heuristic: it reports a call to source(), sys.source(), render() or quarto_render() in app.R, ui.R, server.R, global.R or R/*.R (comments ignored) whose arguments contain $datapath, the path Shiny gives to an uploaded file. A path that reaches source() through another variable is not seen.',
+    badExample: `# server.R
+observeEvent(input$script, {
+  source(input$script$datapath)
+})`,
+    goodExample: `# server.R
+observeEvent(input$data, {
+  df <- read.csv(input$data$datapath)
+})`,
+    tags: ['security', 'upload', 'source'],
+    references: ['https://mastering-shiny.org/scaling-security.html'],
+  },
+  {
+    id: 'shiny-module-server',
+    title: 'Write module servers with moduleServer()',
+    workflow: 'shiny',
+    category: 'structure',
+    severity: 'recommended',
+    enforcement: 'automated',
+    description: 'Prefer moduleServer() to callModule(): it is the current way and it works with testServer()',
+    details:
+      'Since Shiny 1.5.0 the recommended way to write a module server is moduleServer(). callModule() still works and is still maintained, but it is superseded. moduleServer() keeps the module in one function with its id, and it lets you test the module with testServer(). The automated check reports the first callModule( call in app.R, ui.R, server.R, global.R or R/*.R (comments ignored). It complements shiny-modules, which asks for modules at all and still accepts callModule().',
+    badExample: `# server.R
+server <- function(input, output, session) {
+  callModule(counterServer, "counter1")
+}`,
+    goodExample: `# R/counter.R
+counterServer <- function(id) {
+  moduleServer(id, function(input, output, session) {
+    # ...
+  })
+}
+
+# server.R
+server <- function(input, output, session) {
+  counterServer("counter1")
+}`,
+    tags: ['modules', 'shiny'],
+    references: [
+      'https://shiny.posit.co/r/reference/shiny/latest/callmodule.html',
+      'https://mastering-shiny.org/scaling-modules.html',
+    ],
+  },
 ];

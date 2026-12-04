@@ -134,6 +134,38 @@ export async function isGolemApp(fsys: ProjectFs, dirPath: string): Promise<bool
   );
 }
 
+/**
+ * The text between the parentheses of a call, given the index of its opening `(`. Strings are skipped, so a `)` inside
+ * a string does not end the call. Returns null when the parentheses are not balanced.
+ */
+export function callArguments(code: string, openIndex: number): string | null {
+  let depth = 0;
+  let quote: string | null = null;
+  for (let i = openIndex; i < code.length; i++) {
+    const ch = code[i];
+    if (quote) {
+      if (ch === '\\') i++;
+      else if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === '`') {
+      quote = ch;
+      continue;
+    }
+    if (ch === '(') depth++;
+    else if (ch === ')') {
+      depth--;
+      if (depth === 0) return code.slice(openIndex + 1, i);
+    }
+  }
+  return null;
+}
+
+/** 1-based line of a character index in `code`. */
+export function lineAt(code: string, index: number): number {
+  return code.slice(0, index).split('\n').length;
+}
+
 export async function pathExists(fsys: ProjectFs, p: string): Promise<boolean> {
   try {
     await fsys.stat(p);
