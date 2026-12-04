@@ -131,6 +131,10 @@ server by hand.
 
 ## References
 
+- [R best practices dossier](docs/r-best-practices-dossier.md): sourced recommendations for analysis projects, packages,
+  Shiny and Quarto / R Markdown, an audit of the practices, and a ranked list of candidates for new ones. Read it before
+  you add or change a practice.
+
 - [MCP specification](https://modelcontextprotocol.io/)
 - [R Packages (Wickham and Bryan)](https://r-pkgs.org/)
 - [tidyverse style guide](https://style.tidyverse.org/)

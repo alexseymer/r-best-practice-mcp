@@ -45,6 +45,8 @@ are removed. The last version with them is tagged `v0.8.5-legacy`.
 - HOSTING.md explains the upgrade from the old dashboard version: the old `r-practices-api` container is not part of the
   new compose file, so `docker compose down` leaves it running on port 3000 and the new container cannot start. Use
   `docker compose up -d --build --remove-orphans`.
+- `docs/r-best-practices-dossier.md`: a sourced dossier on R best practices for analysis projects, packages, Shiny and
+  Quarto / R Markdown, with an audit of the existing practices (67 of 73) and a ranked list of candidates for new ones.
 - The server logs only the tool name and the argument names, no argument values.
 - Four guided prompts: `neues-r-paket`, `neue-shiny-app`, `neues-quarto-projekt` (with a `format` argument) and
   `neue-datenanalyse`.
