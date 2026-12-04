@@ -5,6 +5,10 @@ import fs from 'fs';
 import path from 'path';
 import { AddressInfo } from 'net';
 import { createHttpServer, HttpServerOptions } from '../../src/http-server';
+import { kb } from '../../src/data/knowledge-base';
+
+// The index resource plus one resource per practice.
+const RESOURCE_COUNT = kb.listPractices({}).practices.length + 1;
 
 const EXAMPLE_PACKAGE = path.resolve(__dirname, '../fixtures/examples/example-package');
 
@@ -121,9 +125,9 @@ describe('hosted HTTP server', () => {
       expect(result.code).toBe('UNKNOWN_TOOL');
     });
 
-    it('lists prompts and 74 resources and reads one', async () => {
+    it('lists prompts and one resource per practice plus the index, and reads one', async () => {
       expect((await app.rpc('prompts/list')).result.prompts).toHaveLength(4);
-      expect((await app.rpc('resources/list')).result.resources).toHaveLength(74);
+      expect((await app.rpc('resources/list')).result.resources).toHaveLength(RESOURCE_COUNT);
       const read = await app.rpc('resources/read', { uri: 'practice://pkg-readme' });
       expect(read.result.contents[0].text).toMatch(/^# /);
     });

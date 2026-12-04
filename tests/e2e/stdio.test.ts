@@ -3,6 +3,7 @@
  * the same way Claude Code and Cursor do.
  */
 import { ChildProcessWithoutNullStreams, spawn, execSync } from 'child_process';
+import { kb } from '../../src/data/knowledge-base';
 import fs from 'fs';
 import path from 'path';
 
@@ -10,6 +11,8 @@ const ROOT = path.resolve(__dirname, '../..');
 const ENTRY = path.join(ROOT, 'dist/index.js');
 const EXAMPLE_PACKAGE = path.join(ROOT, 'tests/fixtures/examples/example-package');
 const TIMEOUT_MS = 20000;
+// The index resource plus one resource per practice.
+const RESOURCE_COUNT = kb.listPractices({}).practices.length + 1;
 
 type Json = Record<string, any>;
 
@@ -149,9 +152,9 @@ describe('stdio server (end to end)', () => {
       ]);
     });
 
-    it('lists 74 resources: the index and one per practice', async () => {
+    it('lists the index and one resource per practice', async () => {
       const res = await client.request('resources/list');
-      expect(res.result.resources).toHaveLength(74);
+      expect(res.result.resources).toHaveLength(RESOURCE_COUNT);
       expect(res.result.resources.map((r: Json) => r.uri)).toContain('practices://all');
     });
   });

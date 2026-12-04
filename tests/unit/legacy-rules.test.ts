@@ -132,8 +132,17 @@ describe('legacy validator rules', () => {
       expect(f).toHaveLength(1);
       expect(f[0].suggestions?.length).toBeGreaterThan(0);
     });
-    it.each(['LICENSE', 'LICENSE.md', 'LICENCE', 'LICENCE.md'])('accepts file %s', async (n) => {
+    it.each(['LICENSE', 'LICENCE'])('accepts the short stub file %s', async (n) => {
       expect(await run(FULL_DESC.replace('GPL-3', 'MIT + file LICENSE'), [n])).toHaveLength(0);
+    });
+    // LICENSE.md is the full-text copy for GitHub readers and is not part of the built package.
+    it.each(['LICENSE.md', 'LICENCE.md'])('does not accept only %s for "file LICENSE"', async (n) => {
+      const f = await run(FULL_DESC.replace('GPL-3', 'MIT + file LICENSE'), [n]);
+      expect(f).toHaveLength(1);
+      expect(f[0].message).toContain('only LICENSE.md');
+    });
+    it('accepts LICENSE.md next to the LICENSE stub', async () => {
+      expect(await run(FULL_DESC.replace('GPL-3', 'MIT + file LICENSE'), ['LICENSE', 'LICENSE.md'])).toHaveLength(0);
     });
     it('accepts standard licenses without a LICENSE file', async () => {
       expect(await run(FULL_DESC)).toHaveLength(0);

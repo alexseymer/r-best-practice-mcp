@@ -15,6 +15,11 @@ are removed. The last version with them is tagged `v0.8.5-legacy`.
 - Heuristic checks (content-based, not a fact about the project) are at most `recommended` and say "Consider ...":
   `rscript-functions`, `rscript-errors`, `rscript-cleanup`, `rscript-globals`, `quarto-text`, `shiny-separation`,
   `shiny-validation`, `plumber-status`, `plumber-validation` and `plumber-error` were `important` or `critical`.
+- Package practices corrected after the dossier audit: `pkg-license` accepts only the short `LICENSE` (or `LICENCE`) stub for
+  `file LICENSE`, not `LICENSE.md`; `pkg-readme` requires a rendered `README.md` (a `README.Rmd` alone is reported and
+  points to `devtools::build_readme()`); `pkg-library-calls` also scans `tests/testthat/`; `pkg-description` reports a Title
+  that starts with the package name. Texts of `pkg-coverage` (no unsourced 80%), `pkg-rbuildignore` (no unsourced
+  claim), `pkg-roxygen` (`@returns`) and `pkg-license` (Apache `== 2.0`, `use_gpl_license()`) fixed.
 - `plumber-validation` no longer treats any `if (` as validation. A validation helper, `stopifnot()`, `req()`, or a guard such as `if (is.null(x)) stop(...)` counts; a plain `if` does not.
 - `check_project` requires an absolute `path` (`INVALID_PARAMETER`) and reports a file given in place of a folder as
   `NOT_A_FOLDER`.
