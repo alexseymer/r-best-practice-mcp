@@ -51,6 +51,13 @@ are removed. The last version with them is tagged `v0.8.5-legacy`.
   `shiny-no-source-upload` (`source()`, `render()` and the like given an uploaded file's `$datapath`), `shiny-module-server`
   (`callModule()` is superseded by `moduleServer()`) and `shinytest-superseded-load-app-env` (`load_app_env()` is superseded by
   `load_app_support()`).
+- Six new Quarto and bookdown practices from the dossier (Tier A), which catch errors a render would raise:
+  `quarto-unique-labels` (a chunk label used twice in a document, or in a whole bookdown book), `quarto-crossref-targets`
+  (`@fig-...`, `@tbl-...`, `@sec-...` without a target; in a Quarto project targets in other files count),
+  `quarto-yaml-expr-tag` (the R Markdown tag `!r` in Quarto YAML or chunk options; use `!expr`), `quarto-freeze-committed`
+  (`_freeze/` ignored in `.gitignore` while `freeze` is on), `bookdown-chapter-heading` (a chapter file that does not start with a
+  level-1 heading) and `bookdown-figure-label-chars` (a captioned figure chunk whose label has characters other than letters,
+  digits, `/` and `-`).
 - The package template is corrected so that it follows these rules: the maintainer's email is a named `email =` argument (it was
   passed as the family name), `LICENSE` is the short stub with `LICENSE.md` for the full text and an `.Rbuildignore`, the
   year is the current year, and `tests/testthat.R` and `Config/testthat/edition: 3` are added.

@@ -21,7 +21,7 @@ command-line tool: the server and the assistant are the whole product.
 | Resource | `practice://<id>` | One practice as Markdown. |
 | Resource | `practices://all` | An index of all practices, grouped by project type. |
 
-The knowledge base holds 86 practices for 12 project types. 75 are checked automatically, 11 are guidance only.
+The knowledge base holds 92 practices for 12 project types. 81 are checked automatically, 11 are guidance only.
 
 ## Install
 
