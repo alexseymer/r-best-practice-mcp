@@ -31,7 +31,7 @@ library(dplyr)
     tags: ['yaml', 'header'],
     references: [
       'https://rmarkdown.rstudio.com/lesson-6.html',
-      'https://bookdown.org/yihui/rmarkdown/html-document.html',
+      'https://pkg.yihui.org/rmarkdown-book/html-document',
     ],
   },
   {
@@ -61,7 +61,7 @@ hist(flights$delay)
     tags: ['chunk', 'label'],
     references: [
       'https://rmarkdown.rstudio.com/lesson-3.html',
-      'https://bookdown.org/yihui/rmarkdown-cookbook/chunk-options.html',
+      'https://pkg.yihui.org/rmarkdown-cookbook/chunk-options',
     ],
   },
   {
@@ -96,7 +96,7 @@ flights <- read.csv("flights.csv")
 \`\`\``,
     tags: ['chunk', 'options'],
     references: [
-      'https://bookdown.org/yihui/rmarkdown-cookbook/chunk-options.html',
+      'https://pkg.yihui.org/rmarkdown-cookbook/chunk-options',
       'https://rmarkdown.rstudio.com/lesson-3.html',
     ],
   },
@@ -122,7 +122,7 @@ mean delay of \`r round(mean_delay, 1)\` minutes.`,
     tags: ['inline', 'dynamic'],
     references: [
       'https://rmarkdown.rstudio.com/lesson-4.html',
-      'https://bookdown.org/yihui/rmarkdown-cookbook/r-code.html',
+      'https://pkg.yihui.org/rmarkdown-cookbook/r-code',
     ],
   },
 ];

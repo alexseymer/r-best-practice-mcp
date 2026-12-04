@@ -317,3 +317,80 @@ describe('golem apps are exempt from the app.R layout checks', () => {
     expect(await idsFor(dir, workflow)).toContain(id);
   });
 });
+
+describe('Quarto, bookdown and blogdown corrections from the dossier audit', () => {
+  let dir: string;
+  beforeEach(() => {
+    dir = createTempDir();
+  });
+  afterEach(() => cleanupTempDir(dir));
+
+  describe('quarto-yaml', () => {
+    const noHeader = '# Report\n\n```{r}\n#| label: sum\n1 + 1\n```\n';
+
+    it('is skipped in a Quarto project, where documents inherit their metadata', async () => {
+      createFile(dir, 'report.qmd', noHeader);
+      createFile(dir, '_quarto.yml', 'project:\n  type: website\n');
+      expect(await idsFor(dir, 'quarto')).not.toContain('quarto-yaml');
+    });
+
+    it('is skipped when the project has a _metadata.yml', async () => {
+      createFile(dir, 'report.qmd', noHeader);
+      createFile(dir, '_metadata.yml', 'format: html\n');
+      expect(await idsFor(dir, 'quarto')).not.toContain('quarto-yaml');
+    });
+
+    it('still reports a standalone document without a header', async () => {
+      createFile(dir, 'report.qmd', noHeader);
+      expect(await idsFor(dir, 'quarto')).toContain('quarto-yaml');
+    });
+
+    it('accepts a header with only a title: author and date are not required', async () => {
+      createFile(dir, 'report.qmd', '---\ntitle: "Report"\n---\n\n```{r}\n#| label: sum\n1 + 1\n```\n');
+      expect(await idsFor(dir, 'quarto')).not.toContain('quarto-yaml');
+    });
+  });
+
+  describe('bookdown severities', () => {
+    it('bookdown-index is important, not critical, because index.Rmd is optional', async () => {
+      createFile(dir, '_bookdown.yml', 'book_filename: "book"\n');
+      createFile(dir, 'chapter.Rmd', '# Chapter\n');
+      const found = (await findingsFor(dir, 'bookdown')).find((f) => f.id === 'bookdown-index');
+      expect(found?.severity).toBe('important');
+    });
+
+    it('bookdown-config is recommended, because _bookdown.yml is optional', async () => {
+      createFile(dir, 'index.Rmd', '---\ntitle: "Book"\n---\n');
+      const found = (await findingsFor(dir, 'bookdown')).find((f) => f.id === 'bookdown-config');
+      expect(found?.severity).toBe('recommended');
+    });
+  });
+
+  describe('blogdown-theme', () => {
+    const site = { 'content/post.md': '# Post\n' };
+    const withConfig = (name: string, content: string) => {
+      createFile(dir, name, content);
+      for (const [file, text] of Object.entries(site)) createFile(dir, file, text);
+    };
+
+    it.each([
+      ['config.toml', 'baseURL = "/"\n[module]\n  [[module.imports]]\n    path = "github.com/x/theme"\n'],
+      ['hugo.toml', 'baseURL = "/"\n[[module.imports]]\npath = "github.com/x/theme"\n'],
+      ['config.yaml', 'baseURL: /\nmodule:\n  imports:\n    - path: github.com/x/theme\n'],
+      ['hugo.json', '{ "baseURL": "/", "module": { "imports": [{ "path": "github.com/x/theme" }] } }'],
+    ])('passes for a theme loaded as a Hugo module (%s)', async (name, content) => {
+      withConfig(name, content);
+      expect(await idsFor(dir, 'blogdown')).not.toContain('blogdown-theme');
+    });
+
+    it('still reports a site with neither a themes/ directory nor a module', async () => {
+      withConfig('config.toml', 'baseURL = "/"\n');
+      expect(await idsFor(dir, 'blogdown')).toContain('blogdown-theme');
+    });
+
+    it('does not take a word like "modules" in a value for a module section', async () => {
+      withConfig('config.toml', 'baseURL = "/"\ntitle = "My modules blog"\n');
+      expect(await idsFor(dir, 'blogdown')).toContain('blogdown-theme');
+    });
+  });
+});

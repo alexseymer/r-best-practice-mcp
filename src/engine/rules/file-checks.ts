@@ -40,7 +40,7 @@ export function checkQmdFile(filePath: string, lines: string[]): Finding[] {
       file: filePath,
       line: 1,
       message: 'Quarto document should have YAML frontmatter',
-      suggestions: ['Start the document with a --- YAML block containing title and format'],
+      suggestions: ['Start the document with a --- YAML block with a title (and a format, unless the project sets one)'],
     });
   }
 

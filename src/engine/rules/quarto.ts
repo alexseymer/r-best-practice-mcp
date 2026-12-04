@@ -1,6 +1,6 @@
 import type { ProjectFs } from '../project-fs.js';
 import { RuleDef } from './types.js';
-import { findFiles, readText } from './helpers.js';
+import { anyExists, findFiles, readText } from './helpers.js';
 import { checkQmdFile, checkRootFiles } from './file-checks.js';
 
 export interface Chunk {
@@ -200,8 +200,13 @@ export const quartoRules: RuleDef[] = [
   {
     id: 'quarto-yaml',
     workflows: ['quarto'],
-    run: ({ dirPath, fsys }) =>
-      checkRootFiles(fsys, dirPath, /\.qmd$/, checkQmdFile, 'quarto-yaml'),
+    async run({ dirPath, fsys }) {
+      // In a Quarto project, documents can inherit title and format from the project files.
+      if (await anyExists(fsys, dirPath, ['_quarto.yml', '_quarto.yaml', '_metadata.yml', '_metadata.yaml'])) {
+        return [];
+      }
+      return checkRootFiles(fsys, dirPath, /\.qmd$/, checkQmdFile, 'quarto-yaml');
+    },
   },
   {
     id: 'quarto-labels',

@@ -6,6 +6,9 @@ import { anyExists, findFiles, isDirectoryAt, readText } from './helpers.js';
 // sections such as content/docs/ are legitimate Hugo content and must be checked.
 const CONTENT_SKIPPED_DIRS = ['node_modules', '.git', 'resources'];
 
+/** A module section in a Hugo config: `[module]`/`[[module.imports]]` (TOML), `module:` (YAML) or "module" (JSON). */
+const HUGO_MODULE = /^\s*\[+module\b|^module\s*:|"module"\s*:/m;
+
 const HUGO_CONFIGS = [
   'config.toml',
   'config.yaml',
@@ -89,6 +92,11 @@ export const blogdownRules: RuleDef[] = [
     workflows: ['blogdown'],
     async run({ dirPath, fsys }) {
       if (await isDirectoryAt(fsys, `${dirPath}/themes`)) return [];
+      // A theme can also be loaded as a Hugo module, which needs no themes/ directory.
+      for (const name of HUGO_CONFIGS) {
+        const text = await readText(fsys, fsys.join(dirPath, name));
+        if (text !== null && HUGO_MODULE.test(text)) return [];
+      }
       return [
         {
           id: 'blogdown-theme',

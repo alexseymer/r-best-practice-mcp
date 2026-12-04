@@ -77,14 +77,14 @@ flights |> count(carrier)
   },
   {
     id: 'quarto-yaml',
-    title: 'Include comprehensive YAML frontmatter',
+    title: 'Give each document a YAML header with a title',
     workflow: 'quarto',
     category: 'documentation',
     severity: 'recommended',
     enforcement: 'automated',
-    description: 'Include title, author, date, format, and other metadata',
+    description: 'Start a .qmd with a YAML header: a title, and a format unless the project sets one',
     details:
-      'The YAML front matter identifies the document and chooses the output format, so a reader or a build script knows what the file produces. Start every .qmd with a `---` block containing at least title, author, date and format. The check only looks at the first line of each .qmd file in the project root (and of a single validated file) and flags files that do not begin with `---`; it does not verify that title, author, date or format are present.',
+      'The YAML front matter identifies the document and chooses the output format, so a reader or a build script knows what the file produces. Start a standalone .qmd with a `---` block that has a title and, unless a project sets it, a format; author and date are optional. In a Quarto project (a `_quarto.yml`, `_quarto.yaml` or `_metadata.yml` in the project root) documents can inherit their metadata, so the check is skipped there. Outside a project it only looks at the first line of each .qmd file in the project root (and of a single validated file) and flags files that do not begin with `---`; it does not verify any key.',
     badExample: `\`\`\`{r}
 #| label: setup
 library(ggplot2)
@@ -121,7 +121,7 @@ Delays increased in 2023.`,
     enforcement: 'automated',
     description: 'Use #| cache: true on expensive chunks or freeze: auto for project renders',
     details:
-      'Re-running every chunk on each render wastes time in documents with heavy computations. Use `#| cache: true` on slow chunks, or `freeze: auto` in `_quarto.yml` so unchanged documents are skipped when rendering a project. Note that `freeze` only takes effect when rendering a Quarto project, and `cache` needs the knitr engine. This is a coarse heuristic: it counts R chunks over all .qmd files in the project (recursively) and, when there are at least three, passes if a `cache` or `freeze` setting appears anywhere (a .qmd YAML header, `_quarto.yml`/`_quarto.yaml` in the project root, a chunk option line or header option, or a `cache =` argument such as in `opts_chunk$set()`). It does not check that the cached chunks are the slow ones.',
+      'Re-running every chunk on each render wastes time in documents with heavy computations. Use `#| cache: true` on slow chunks, or `freeze: auto` in `_quarto.yml` so unchanged documents are skipped when rendering a project. Note that `freeze` only takes effect when rendering a Quarto project, and that you should commit the generated `_freeze/` directory so that collaborators and CI do not need to re-run the code. Caching exists for both the knitr and the Jupyter engine. This is a coarse heuristic: it counts R chunks over all .qmd files in the project (recursively) and, when there are at least three, passes if a `cache` or `freeze` setting appears anywhere (a .qmd YAML header, `_quarto.yml`/`_quarto.yaml` in the project root, a chunk option line or header option, or a `cache =` argument such as in `opts_chunk$set()`). It does not check that the cached chunks are the slow ones.',
     badExample: `\`\`\`{r}
 #| label: fit-model
 model <- lm(delay ~ ., data = big_flights)
@@ -241,9 +241,9 @@ As @fig-delays shows, the trend is weak.`,
     category: 'structure',
     severity: 'recommended',
     enforcement: 'automated',
-    description: 'Use knitr::kable() or gt for publication-quality tables',
+    description: 'Give tables a tbl- label and a tbl-cap caption so they are numbered and referenceable',
     details:
-      'Tables built with `knitr::kable()` or `gt` render cleanly in every format, and a `tbl-` label with `tbl-cap` makes them numbered and referenceable. Set `#| label: tbl-...` and `#| tbl-cap:` on the chunk. This is a heuristic: it scans .qmd files in the project (recursively) and flags R chunks whose code (comments and strings ignored) calls `kable(`, `kbl(`, `gt(` or a kableExtra function such as `kable_styling(`, and that have no `#| tbl-cap:` option line, no `tbl-cap=`/`tbl.cap=` header option and no `caption =` argument in the chunk code outside `labs()`, `ggtitle()`, `xlab()` and `ylab()` calls (plot captions do not count, a `caption =` in any other call such as `kable()` does). Chunks with `eval` or `include` set to false are skipped, other table functions are not recognised, and the `tbl-` label prefix is not checked.',
+      'A `tbl-` label with `tbl-cap` makes a table numbered and referenceable (`@tbl-...`); `knitr::kable()` or `gt` are only ways to produce the table. Set `#| label: tbl-...` and `#| tbl-cap:` on the chunk. This is a heuristic: it scans .qmd files in the project (recursively) and flags R chunks whose code (comments and strings ignored) calls `kable(`, `kbl(`, `gt(` or a kableExtra function such as `kable_styling(`, and that have no `#| tbl-cap:` option line, no `tbl-cap=`/`tbl.cap=` header option and no `caption =` argument in the chunk code outside `labs()`, `ggtitle()`, `xlab()` and `ylab()` calls (plot captions do not count, a `caption =` in any other call such as `kable()` does). Chunks with `eval` or `include` set to false are skipped, other table functions are not recognised, and the `tbl-` label prefix is not checked.',
     badExample: `\`\`\`{r}
 #| label: carrier-table
 knitr::kable(head(carriers))

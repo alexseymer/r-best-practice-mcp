@@ -34,7 +34,7 @@ menu:
       weight: 2`,
     tags: ['blogdown', 'configuration'],
     references: [
-      'https://bookdown.org/yihui/blogdown/configuration.html',
+      'https://pkg.yihui.org/blogdown/configuration',
       'https://gohugo.io/configuration/introduction/',
     ],
   },
@@ -64,8 +64,8 @@ menu:
       2024-02-15-analysis.Rmd`,
     tags: ['blogdown', 'organization'],
     references: [
-      'https://bookdown.org/yihui/blogdown/content.html',
-      'https://bookdown.org/yihui/blogdown/',
+      'https://pkg.yihui.org/blogdown/content',
+      'https://pkg.yihui.org/blogdown/',
     ],
   },
   {
@@ -77,7 +77,7 @@ menu:
     enforcement: 'automated',
     description: 'Select appropriate theme from Hugo themes, customize as needed',
     details:
-      'A Hugo site needs a theme to turn content into HTML, and keeping the theme inside the project makes builds reproducible and lets you customize layouts safely. The check is a simple heuristic: it reports when there is no themes/ directory in the project root (sites that load a theme as a Hugo module may therefore see a false positive). Install a theme with blogdown::install_theme() and override templates in layouts/ rather than editing the theme itself.',
+      'A Hugo site needs a theme to turn content into HTML, and keeping the theme inside the project makes builds reproducible and lets you customize layouts safely. The check is a simple heuristic: it reports when there is no themes/ directory in the project root, unless the Hugo configuration (config.toml/yaml/json or hugo.toml/yaml/json) declares a module, which is how a theme can be loaded without a themes/ directory. Install a theme with blogdown::install_theme() and override templates in layouts/ rather than editing the theme itself.',
     badExample: `my-site/
   config.yaml      # theme key is missing
   content/
@@ -93,8 +93,8 @@ my-site/
   layouts/partials/footer.html   # local override`,
     tags: ['blogdown', 'theme'],
     references: [
-      'https://bookdown.org/yihui/blogdown/themes.html',
-      'https://bookdown.org/yihui/blogdown/configuration.html',
+      'https://pkg.yihui.org/blogdown/themes',
+      'https://pkg.yihui.org/blogdown/configuration',
     ],
   },
   {
@@ -127,7 +127,7 @@ This post starts with front matter.`,
     tags: ['blogdown', 'metadata'],
     references: [
       'https://gohugo.io/content-management/front-matter/',
-      'https://bookdown.org/yihui/blogdown/content.html',
+      'https://pkg.yihui.org/blogdown/content',
     ],
   },
   {
@@ -158,9 +158,9 @@ This post starts with front matter.`,
   command = "hugo --buildFuture -b $DEPLOY_PRIME_URL"`,
     tags: ['blogdown', 'deployment'],
     references: [
-      'https://bookdown.org/yihui/blogdown/deployment.html',
-      'https://bookdown.org/yihui/blogdown/netlify.html',
-      'https://bookdown.org/yihui/blogdown/github-pages.html',
+      'https://pkg.yihui.org/blogdown/deployment',
+      'https://pkg.yihui.org/blogdown/netlify',
+      'https://pkg.yihui.org/blogdown/github-pages',
     ],
   },
 ];
