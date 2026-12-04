@@ -222,4 +222,39 @@ raw <- read.csv("/Users/me/project/data/raw.csv")`,
       'https://lintr.r-lib.org/reference/absolute_path_linter.html',
     ],
   },
+  {
+    id: 'rscript-no-rm-all',
+    title: 'Do not clear the workspace with rm(list = ls())',
+    workflow: 'r-script',
+    category: 'style',
+    severity: 'recommended',
+    enforcement: 'automated',
+    description: 'Consider restarting R instead of rm(list = ls())',
+    details:
+      'rm(list = ls()) removes objects but leaves loaded packages, options, the working directory and other state, so it does not give the clean session it suggests, and it deletes the reader\'s own objects when the script is sourced. The recommended workflow is to restart R and run the script from the top. The check scans .R files and the code chunks of .Rmd and .qmd files in the project root and one directory level, ignoring comments and strings, for rm(list = ls()) including all.names = TRUE. It is a heuristic, so the message starts with Consider.',
+    badExample: `# analysis.R
+rm(list = ls())
+df <- read.csv("data/raw.csv")`,
+    goodExample: `# analysis.R: starts from a restarted R session
+df <- read.csv("data/raw.csv")`,
+    tags: ['workspace', 'reproducibility'],
+    references: ['https://www.tidyverse.org/blog/2017/12/workflow-vs-script/', 'https://r4ds.hadley.nz/workflow-scripts.html'],
+  },
+  {
+    id: 'rscript-no-install-packages',
+    title: 'Do not install packages in analysis scripts',
+    workflow: 'r-script',
+    category: 'dependency',
+    severity: 'recommended',
+    enforcement: 'automated',
+    description: 'Consider declaring dependencies instead of calling install.packages() in a script',
+    details:
+      'A script that installs packages changes the library of whoever runs it and hides the dependency list inside code. Record dependencies in renv.lock or DESCRIPTION, or document the install step once in the README. The check scans .R files and the code chunks of .Rmd and .qmd files in the project root and one directory level, ignoring comments and strings, for install.packages(, remotes::install_*(, devtools::install_*(, pak::pkg_install( and BiocManager::install(. Scripts named install*, setup* or bootstrap* are exempt. It is a heuristic, so the message starts with Consider.',
+    badExample: `install.packages("dplyr")
+library(dplyr)`,
+    goodExample: `library(dplyr)
+# dependencies are recorded in renv.lock; restore with renv::restore()`,
+    tags: ['dependencies', 'reproducibility'],
+    references: ['https://r4ds.hadley.nz/workflow-scripts.html', 'https://rstudio.github.io/renv/articles/renv.html'],
+  },
 ];

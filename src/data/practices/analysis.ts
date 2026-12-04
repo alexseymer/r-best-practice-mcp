@@ -105,4 +105,24 @@ data/raw/*.parquet`,
       'https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1005510',
     ],
   },
+  {
+    id: 'analysis-no-saved-workspace',
+    title: 'Do not keep a saved workspace',
+    workflow: 'analysis',
+    category: 'structure',
+    severity: 'recommended',
+    enforcement: 'automated',
+    description: 'Consider deleting .RData and .Rhistory from the project',
+    details:
+      'A saved .RData file is restored at startup and lets results depend on objects nobody can reproduce from the code. The tidyverse workflow guidance and usethis::use_blank_slate() recommend never saving or restoring the workspace. The check reports a .RData, .Rdata or .Rhistory file in the project root. It does not read .Rproj settings. It is a heuristic, so the message starts with Consider.',
+    badExample: `my-analysis/
+  .RData
+  .Rhistory
+  analysis.R`,
+    goodExample: `my-analysis/
+  analysis.R   # every object is rebuilt from code
+  .gitignore   # lists .RData and .Rhistory`,
+    tags: ['workspace', 'reproducibility'],
+    references: ['https://usethis.r-lib.org/reference/use_blank_slate.html', 'https://www.tidyverse.org/blog/2017/12/workflow-vs-script/'],
+  },
 ];
