@@ -261,4 +261,112 @@ See @tbl-carriers for the ranking.`,
       'https://quarto.org/docs/authoring/cross-references.html',
     ],
   },
+  {
+    id: 'quarto-unique-labels',
+    title: 'Give every chunk a label that is used only once',
+    workflow: 'quarto',
+    category: 'structure',
+    severity: 'important',
+    enforcement: 'automated',
+    description: 'Chunk labels must be unique in a document (in a bookdown book: in the whole book)',
+    details:
+      'knitr stops with a "duplicate label" error when two chunks in a document share a label, and labels are also the targets of cross-references and the names of cached results. Use a distinct label for every chunk (#| label: name). In a bookdown book all chapters are knitted as one document, so labels must be unique across all chapter files. The automated check reads the R chunks of .qmd files (Quarto) or .Rmd files (R Markdown, bookdown) and reports a label that appears more than once in a document, or in the whole book for bookdown. It reads labels from #| label: lines, from {r name, ...} and from label = in the chunk header. A document that sets knitr.duplicate.label to "allow" is skipped.',
+    badExample: `\`\`\`{r}
+#| label: plot
+plot(1)
+\`\`\`
+
+\`\`\`{r}
+#| label: plot
+plot(2)
+\`\`\``,
+    goodExample: `\`\`\`{r}
+#| label: plot-first
+plot(1)
+\`\`\`
+
+\`\`\`{r}
+#| label: plot-second
+plot(2)
+\`\`\``,
+    tags: ['quarto', 'rmarkdown', 'chunks', 'labels'],
+    references: ['https://r4ds.hadley.nz/quarto.html', 'https://yihui.org/knitr/options/'],
+  },
+  {
+    id: 'quarto-crossref-targets',
+    title: 'Every cross-reference needs a target',
+    workflow: 'quarto',
+    category: 'structure',
+    severity: 'important',
+    enforcement: 'automated',
+    description: 'A reference such as @fig-plot needs a chunk labelled fig-plot or an element with the id {#fig-plot}',
+    details:
+      'A cross-reference such as @fig-plot, @tbl-results or @sec-methods is replaced by a number only when a target with that id exists. Without one, Quarto prints a "?@fig-plot" placeholder and warns. A figure or table target is a chunk with #| label: fig-plot (or tbl-results) or an element with {#fig-plot}; a section target is a heading with {#sec-methods}. The automated check collects the references in the text of each .qmd file (code and inline code are ignored) and the targets from #| label: lines and {#...} ids, and reports a reference without a target. In a Quarto project (a _quarto.yml exists) the targets of all .qmd, .Rmd and .md files in the project count, because a reference can point into another chapter or an included file. Targets that an include adds from another kind of file are not seen.',
+    badExample: `See @fig-scatter for the trend.
+
+\`\`\`{r}
+#| label: fig-scater
+#| fig-cap: "Fuel economy by weight"
+plot(mpg ~ wt, data = mtcars)
+\`\`\``,
+    goodExample: `See @fig-scatter for the trend.
+
+\`\`\`{r}
+#| label: fig-scatter
+#| fig-cap: "Fuel economy by weight"
+plot(mpg ~ wt, data = mtcars)
+\`\`\``,
+    tags: ['quarto', 'cross-references', 'figures'],
+    references: ['https://quarto.org/docs/authoring/cross-references.html'],
+  },
+  {
+    id: 'quarto-yaml-expr-tag',
+    title: 'Use !expr, not !r, in Quarto YAML',
+    workflow: 'quarto',
+    category: 'structure',
+    severity: 'important',
+    enforcement: 'automated',
+    description: 'In Quarto, an R expression in YAML or a chunk option is tagged !expr. The R Markdown tag !r is not valid',
+    details:
+      'R Markdown marks an R expression in YAML with the tag !r. Quarto uses !expr, and a document that keeps !r fails Quarto validation. The automated check reports a !r tag in the #| option lines of chunks, in the YAML front matter of .qmd files and in _quarto.yml, _quarto.yaml, _metadata.yml and _metadata.yaml. knitr::convert_chunk_header() can convert old-style chunk headers.',
+    badExample: `\`\`\`{r}
+#| fig-cap: !r paste("n =", nrow(mtcars))
+plot(mtcars)
+\`\`\``,
+    goodExample: `\`\`\`{r}
+#| fig-cap: !expr paste("n =", nrow(mtcars))
+plot(mtcars)
+\`\`\``,
+    tags: ['quarto', 'yaml', 'migration'],
+    references: ['https://quarto.org/docs/faq/rmarkdown.html'],
+  },
+  {
+    id: 'quarto-freeze-committed',
+    title: 'Commit _freeze/ when freeze is on',
+    workflow: 'quarto',
+    category: 'structure',
+    severity: 'important',
+    enforcement: 'automated',
+    description: 'With freeze: auto or freeze: true, the _freeze/ directory holds the computed results and belongs in version control',
+    details:
+      'With freeze set, Quarto stores the results of computations in _freeze/ and skips them on later renders, so a collaborator or a CI job can render the project without running the code. That only works when _freeze/ is committed, and the Quarto publishing guides say so. The automated check applies when _quarto.yml or _quarto.yaml sets freeze to auto or true: it reports a .gitignore line that ignores _freeze. It does not ask git whether the files are tracked.',
+    badExample: `# _quarto.yml
+execute:
+  freeze: auto
+
+# .gitignore
+_freeze/`,
+    goodExample: `# _quarto.yml
+execute:
+  freeze: auto
+
+# .gitignore  (_freeze/ is not listed; /_site/ and /.quarto/ are)
+/_site/
+/.quarto/`,
+    tags: ['quarto', 'freeze', 'git'],
+    references: [
+      'https://quarto.org/docs/projects/code-execution.html',
+      'https://quarto.org/docs/publishing/github-pages.html',
+    ],
+  },
 ];

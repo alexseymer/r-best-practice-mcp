@@ -184,4 +184,46 @@ Render all formats:
       'https://pkg.yihui.org/bookdown/',
     ],
   },
+  {
+    id: 'bookdown-chapter-heading',
+    title: 'Start every chapter file with a level-1 heading',
+    workflow: 'bookdown',
+    category: 'structure',
+    severity: 'important',
+    enforcement: 'automated',
+    description: 'bookdown makes a chapter from each level-1 heading, so a chapter file should begin with one',
+    details:
+      'bookdown merges the .Rmd files of a book and starts a new chapter at every level-1 heading (a line that starts with a single #). A chapter file whose first heading is level 2, or that has no heading, is attached to the previous chapter or breaks the numbering. The automated check reads the .Rmd files in the project root, except index.Rmd, README.Rmd and files that start with an underscore, and reports a file with no heading or whose first heading (outside the YAML header and code blocks) is not level 1. A file with an underlined heading is accepted without a level check.',
+    badExample: `## Methods
+
+This chapter has no level-1 heading.`,
+    goodExample: `# Methods
+
+## Data
+
+...`,
+    tags: ['bookdown', 'chapters', 'headings'],
+    references: ['https://pkg.yihui.org/bookdown/usage'],
+  },
+  {
+    id: 'bookdown-figure-label-chars',
+    title: 'Use only letters, digits, / and - in figure chunk labels',
+    workflow: 'bookdown',
+    category: 'naming',
+    severity: 'important',
+    enforcement: 'automated',
+    description: 'A chunk label that has a figure caption can be cross-referenced only if it uses letters, digits, / and -',
+    details:
+      'bookdown builds a cross-reference from the chunk label (\\@ref(fig:label)), and the label of a chunk with a figure caption may contain only letters, digits, slashes and hyphens. An underscore, a dot or a space in the label breaks the reference. The automated check reads the chunks of the .Rmd files in the project root and reports a chunk that has a fig.cap (in the header or as an option line) and a label with any other character.',
+    badExample: `\`\`\`{r my_plot, fig.cap = "Fuel economy by weight"}
+plot(mpg ~ wt, data = mtcars)
+\`\`\``,
+    goodExample: `\`\`\`{r my-plot, fig.cap = "Fuel economy by weight"}
+plot(mpg ~ wt, data = mtcars)
+\`\`\`
+
+See Figure \\@ref(fig:my-plot).`,
+    tags: ['bookdown', 'figures', 'labels'],
+    references: ['https://pkg.yihui.org/bookdown/figures'],
+  },
 ];
