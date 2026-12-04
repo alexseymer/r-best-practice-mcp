@@ -394,3 +394,82 @@ describe('Quarto, bookdown and blogdown corrections from the dossier audit', () 
     });
   });
 });
+
+describe('analysis, renv and script corrections from the dossier audit', () => {
+  let dir: string;
+  beforeEach(() => {
+    dir = createTempDir();
+  });
+  afterEach(() => cleanupTempDir(dir));
+
+  describe('renv-lock severity depends on whether renv is set up', () => {
+    it('is important when an renv/ folder exists but the lockfile is missing', async () => {
+      createFile(dir, 'renv/activate.R', '# renv\n');
+      const found = (await findingsFor(dir, 'renv')).find((f) => f.id === 'renv-lock');
+      expect(found?.severity).toBe('important');
+      expect(found?.message).toContain('renv is set up');
+    });
+
+    it('is only a recommendation when there is no sign of renv', async () => {
+      createFile(dir, 'analysis.R', 'x <- 1\n');
+      const found = (await findingsFor(dir, 'renv')).find((f) => f.id === 'renv-lock');
+      expect(found?.severity).toBe('recommended');
+      expect(found?.message).toMatch(/^Consider/);
+    });
+  });
+
+  describe('analysis-structure accepts the common alternatives', () => {
+    it.each([
+      [['data-raw', 'src', 'results']],
+      [['data', 'scripts', 'outputs']],
+      [['data', 'R', 'output']],
+    ])('accepts %j', async (names) => {
+      for (const name of names) createFile(dir, `${name}/.gitkeep`, '');
+      expect(await idsFor(dir, 'analysis')).not.toContain('analysis-structure');
+    });
+
+    it('names the missing role and its accepted directories', async () => {
+      createFile(dir, 'data/raw.csv', 'a\n1\n');
+      createFile(dir, 'R/clean.R', 'x <- 1\n');
+      const found = (await findingsFor(dir, 'analysis')).filter((f) => f.id === 'analysis-structure');
+      expect(found).toHaveLength(1);
+      expect(found[0].message).toContain('results');
+      expect(found[0].message).toContain('results/');
+    });
+  });
+
+  describe('rscript-errors', () => {
+    const longScript = (body: string) => `${Array.from({ length: 62 }, (_, i) => `x${i} <- ${i}`).join('\n')}\n${body}\n`;
+
+    it.each(['rlang::abort("bad input")', 'cli::cli_abort("bad input")', 'abort("bad input")'])(
+      'accepts %s as error handling',
+      async (call) => {
+        createFile(dir, 'long.R', longScript(call));
+        expect(await idsFor(dir, 'r-script')).not.toContain('rscript-errors');
+      }
+    );
+
+    it('still reports a long script with no error handling', async () => {
+      createFile(dir, 'long.R', longScript('y <- 1'));
+      expect(await idsFor(dir, 'r-script')).toContain('rscript-errors');
+    });
+  });
+
+  describe('rscript-paths', () => {
+    it('reports a home-directory shortcut as a hard-coded path', async () => {
+      createFile(dir, 'a.R', 'df <- read.csv("~/data/survey.csv")\n');
+      const found = (await findingsFor(dir, 'r-script')).find((f) => f.id === 'rscript-paths');
+      expect(found).toBeDefined();
+    });
+
+    it('does not report a tilde inside a model formula', async () => {
+      createFile(dir, 'a.R', 'fit <- lm(y ~ x, data = d)\n');
+      expect(await idsFor(dir, 'r-script')).not.toContain('rscript-paths');
+    });
+
+    it('does not report a relative path', async () => {
+      createFile(dir, 'a.R', 'df <- read.csv("data/survey.csv")\n');
+      expect(await idsFor(dir, 'r-script')).not.toContain('rscript-paths');
+    });
+  });
+});

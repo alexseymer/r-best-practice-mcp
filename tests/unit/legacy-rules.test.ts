@@ -350,7 +350,7 @@ describe('legacy validator rules', () => {
       ],
       ['quarto', 'quarto-labels', (d) => createFile(d, 'a.qmd', '---\n---\n```{r}\n1\n```\n')],
       ['quarto', 'quarto-yaml', (d) => createFile(d, 'a.qmd', 'text\n')],
-      ['renv', 'renv-lock', () => undefined],
+      ['renv', 'renv-lock', (d: string) => createDir(d, 'renv')],
       ['rmarkdown', 'rmd-yaml', (d) => createFile(d, 'a.Rmd', 'text\n')],
       [
         'r-script',

@@ -1,5 +1,5 @@
 import { RuleDef } from './types.js';
-import { pathExists } from './helpers.js';
+import { isDirectoryAt, pathExists } from './helpers.js';
 
 export const renvRules: RuleDef[] = [
   {
@@ -7,12 +7,16 @@ export const renvRules: RuleDef[] = [
     workflows: ['renv'],
     async run({ dirPath, fsys }) {
       if (await pathExists(fsys, `${dirPath}/renv.lock`)) return [];
+      // Only a project that already has an renv/ folder has opted into renv; otherwise this is a suggestion.
+      const optedIn = await isDirectoryAt(fsys, `${dirPath}/renv`);
       return [
         {
           id: 'renv-lock',
-          severity: 'critical',
+          severity: optedIn ? 'important' : 'recommended',
           category: 'structure',
-          message: 'renv project must have renv.lock file',
+          message: optedIn
+            ? 'renv is set up but there is no renv.lock file'
+            : 'Consider renv: there is no renv.lock file',
           suggestions: ['Run renv::init() to create renv.lock'],
         },
       ];

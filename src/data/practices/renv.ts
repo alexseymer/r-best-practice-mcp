@@ -37,11 +37,11 @@ my-project/
     title: 'Track renv.lock in version control',
     workflow: 'renv',
     category: 'structure',
-    severity: 'critical',
+    severity: 'important',
     enforcement: 'automated',
     description: 'Commit renv.lock to git for reproducible environments',
     details:
-      'The lockfile records the exact version and source of every package, so collaborators and servers can recreate the same environment. Commit renv.lock together with renv/activate.R, renv/settings.json and .Rprofile, but not the private library and caches: renv::init() writes renv/.gitignore (relative entries such as library/, local/, cellar/, lock/, python/, sandbox/ and staging/) for you, so do not ignore the whole renv/ directory. The automated check only verifies that renv.lock exists in the project root; it does not inspect git or .gitignore.',
+      'The lockfile records the exact version and source of every package, so collaborators and servers can recreate the same environment. Commit renv.lock together with renv/activate.R, renv/settings.json and .Rprofile. renv::init() writes a .gitignore for you so that the private library is not committed; do not ignore the whole renv/ directory. The automated check only verifies that renv.lock exists in the project root; it does not inspect git or .gitignore. The severity depends on whether the project opted into renv: important when renv/ exists, recommended when there is no sign of renv.',
     badExample: `# .gitignore
 renv.lock
 renv/
@@ -60,7 +60,10 @@ staging/
 git add renv.lock renv/activate.R renv/settings.json .Rprofile
 git commit -m "Update renv lockfile"`,
     tags: ['renv', 'vcs'],
-    references: ['https://rstudio.github.io/renv/articles/collaborating.html'],
+    references: [
+      'https://rstudio.github.io/renv/articles/collaborating.html',
+      'https://rstudio.github.io/renv/articles/renv.html',
+    ],
   },
   {
     id: 'renv-snapshot',
@@ -69,9 +72,10 @@ git commit -m "Update renv lockfile"`,
     category: 'structure',
     severity: 'important',
     enforcement: 'guidance',
-    description: 'Always snapshot after installing new packages',
+    description:
+      'Snapshot once the code works with new or updated packages',
     details:
-      'renv::snapshot() records the packages your project code actually uses in renv.lock. Run it after you install or update a package and before you commit, so the lockfile never lags behind the code. This is guidance only; the validator does not compare the lockfile against the installed library or your scripts.',
+      'renv::snapshot() records the packages in renv.lock. By default (type = "implicit") these are the packages your project code appears to use, as found by renv::dependencies(); type = "explicit" uses only the Depends and Imports of DESCRIPTION, and "all" records everything installed. Run it after you have confirmed that the code works with a new or updated package, and before you commit, so the lockfile does not lag behind the code. This is guidance only; the validator does not compare the lockfile against the installed library or your scripts.',
     badExample: `# Install a package but forget to record it
 renv::install("dplyr")
 # renv.lock does not list dplyr, so teammates

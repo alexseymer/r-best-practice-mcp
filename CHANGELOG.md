@@ -30,6 +30,14 @@ are removed. The last version with them is tagged `v0.8.5-legacy`.
   `blogdown-theme` passes when the Hugo configuration declares a module. Texts: `quarto-caching` no longer says caching needs
   the knitr engine and asks to commit `_freeze/`; `quarto-tables` no longer prescribes `kable()` or `gt`. All
   `bookdown.org/yihui/...` references now point to their `pkg.yihui.org` addresses, which return 200 without redirects.
+- Analysis, renv, targets and script practices corrected after the dossier audit: `analysis-structure` accepts the common
+  alternatives (data: `data/` or `data-raw/`; code: `R/`, `src/` or `scripts/`; results: `output/`, `outputs/` or `results/`) and is
+  labelled house convention, because no source prescribes one layout; `renv-lock` is `important` when an `renv/` folder exists
+  and only `recommended` when there is no sign of renv (it was always `critical`); `rscript-errors` also accepts `abort()` and
+  `cli_abort()`; `rscript-paths` also reports `~/` paths. Texts: `analysis-readme` and `analysis-versioning` cite Wilson et al.
+  (raw data needs no version tracking; the unsourced "ignore outputs" and "Git LFS or DVC" advice is gone), `renv-snapshot`
+  describes the snapshot types and timing, `targets-dependencies` and `targets-branching` drop claims the sources do not make,
+  and `rscript-header` no longer asks for author and date.
 - `plumber-validation` no longer treats any `if (` as validation. A validation helper, `stopifnot()`, `req()`, or a guard such as `if (is.null(x)) stop(...)` counts; a plain `if` does not.
 - `check_project` requires an absolute `path` (`INVALID_PARAMETER`) and reports a file given in place of a folder as
   `NOT_A_FOLDER`.
