@@ -105,7 +105,8 @@ const waitForExit = (client: StdioClient): Promise<number | null> =>
 
 describe('stdio server (end to end)', () => {
   beforeAll(() => {
-    if (!fs.existsSync(ENTRY)) execSync('npm run build', { cwd: ROOT, stdio: 'ignore' });
+    // Always rebuild: a stale dist/ would not match the practices that the tests count from the sources.
+    execSync('npm run build', { cwd: ROOT, stdio: 'ignore' });
   });
 
   let client: StdioClient;

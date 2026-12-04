@@ -203,9 +203,20 @@ describe('TemplateGenerator', () => {
       expect(descFile?.content).toContain('Author');
       expect(descFile?.content).toContain('test@example.com');
 
+      // The maintainer has an email: named arguments, so the address is not mistaken for a family name.
+      expect(descFile?.content).toContain('email = "test@example.com"');
+      expect(descFile?.content).not.toMatch(/person\("Author", "test@example.com"/);
+
+      // "License: MIT + file LICENSE" needs the short stub; the full text lives in LICENSE.md.
       const licenseFile = result.files.find((f) => f.path === 'LICENSE');
-      expect(licenseFile).toBeDefined();
-      expect(licenseFile?.content).toContain('MIT License');
+      expect(licenseFile?.content).toMatch(/^YEAR: \d{4}\nCOPYRIGHT HOLDER: Author\n$/);
+      const licenseMd = result.files.find((f) => f.path === 'LICENSE.md');
+      expect(licenseMd?.content).toContain('MIT License');
+      const ignore = result.files.find((f) => f.path === '.Rbuildignore');
+      expect(ignore?.content).toContain('LICENSE');
+
+      const runner = result.files.find((f) => f.path === 'tests/testthat.R');
+      expect(runner?.content).toContain('test_check("testpkg")');
 
       const helloFile = result.files.find((f) => f.path.includes('hello.R'));
       expect(helloFile).toBeDefined();

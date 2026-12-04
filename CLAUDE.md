@@ -42,7 +42,7 @@ Checklist for every change:
 | `src/engine/rules/` | One rule per automated practice, plus shared helpers and file checks. |
 | `src/engine/templates/` | One generator per project type. `template-generator.ts` dispatches to them. |
 | `src/engine/project-fs*.ts` | File-system access behind an interface, for disk and in-memory projects. |
-| `src/data/knowledge-base.ts`, `src/data/practices/` | The 73 practices. |
+| `src/data/knowledge-base.ts`, `src/data/practices/` | The 80 practices. |
 | `src/utils/`, `src/types/`, `src/config/` | Logging, file helpers, parameter parsing, shared types, runtime settings. |
 
 Logs go to stderr. Stdout is reserved for the MCP protocol.

@@ -358,4 +358,196 @@ plot_it <- function(df) {
     tags: ['package', 'build'],
     references: ['https://r-pkgs.org/structure.html#sec-rbuildignore'],
   },
+  {
+    id: 'pkg-undeclared-namespace-use',
+    title: 'Declare every package you call with pkg::',
+    workflow: 'package',
+    category: 'dependency',
+    severity: 'important',
+    enforcement: 'automated',
+    description: 'A package used with pkg:: in R/ must be listed in Imports or Suggests in DESCRIPTION',
+    details:
+      'A function that calls pkg::fun() needs pkg to be installed, and R CMD check fails when the package is not declared. List the package under Imports when the code needs it to run, or under Suggests when it is optional. The automated check reads the files directly in R/, ignores comments, strings and roxygen text, and reports every pkg:: or pkg::: whose package is not named in Depends, Imports, Suggests, LinkingTo or Enhances. The packages that ship with R (base, stats, utils, ...) and the package itself are skipped. A use of pkg::: (an internal function of another package) is reported separately as a recommendation. Code in tests/ and vignettes/ is not scanned.',
+    badExample: `# R/plots.R
+plot_it <- function(df) {
+  ggplot2::ggplot(df, ggplot2::aes(x, y)) + ggplot2::geom_point()
+}
+# DESCRIPTION has no ggplot2 line`,
+    goodExample: `# R/plots.R
+plot_it <- function(df) {
+  ggplot2::ggplot(df, ggplot2::aes(x, y)) + ggplot2::geom_point()
+}
+# DESCRIPTION
+# Imports:
+#     ggplot2
+# (usethis::use_package("ggplot2") adds the line)`,
+    tags: ['dependencies', 'description', 'cran'],
+    references: [
+      'https://r-pkgs.org/description.html',
+      'https://cran.r-project.org/doc/manuals/r-release/R-exts.html',
+      'https://cran.r-project.org/web/packages/policies.html',
+    ],
+  },
+  {
+    id: 'pkg-mit-license-stub',
+    title: 'Keep the LICENSE stub short: YEAR and COPYRIGHT HOLDER',
+    workflow: 'package',
+    category: 'structure',
+    severity: 'important',
+    enforcement: 'automated',
+    description: 'For MIT or BSD + file LICENSE the LICENSE file holds only YEAR and COPYRIGHT HOLDER',
+    details:
+      'The licenses MIT and BSD need a short template file, which DESCRIPTION points to with License: MIT + file LICENSE. That file must be named LICENSE and contain the two fields YEAR and COPYRIGHT HOLDER. It must not hold the full license text: CRAN does not allow a copy of a standard license inside the package. Keep the full text in LICENSE.md, which is excluded from the build with .Rbuildignore. usethis::use_mit_license() sets all of this up. The automated check applies when License is MIT, BSD_2_clause or BSD_3_clause with + file LICENSE and a LICENSE (or LICENCE) file exists: it reports a file that holds the full license text, or that lacks YEAR or COPYRIGHT HOLDER. A missing LICENSE file is reported by pkg-license. Licenses such as GPL are not checked.',
+    badExample: `# DESCRIPTION
+# License: MIT + file LICENSE
+
+# LICENSE
+MIT License
+
+Copyright (c) 2026 Ada Lovelace
+
+Permission is hereby granted, free of charge, to any person obtaining a copy ...`,
+    goodExample: `# DESCRIPTION
+# License: MIT + file LICENSE
+
+# LICENSE (the short stub)
+YEAR: 2026
+COPYRIGHT HOLDER: Ada Lovelace
+
+# LICENSE.md (the full text, listed in .Rbuildignore as ^LICENSE\\.md$)`,
+    tags: ['license', 'cran'],
+    references: [
+      'https://r-pkgs.org/license.html',
+      'https://contributor.r-project.org/cran-cookbook/description_issues.html',
+    ],
+  },
+  {
+    id: 'pkg-testthat-runner',
+    title: 'Add tests/testthat.R so R CMD check runs the tests',
+    workflow: 'package',
+    category: 'testing',
+    severity: 'important',
+    enforcement: 'automated',
+    description: 'A package with tests/testthat/ needs tests/testthat.R that calls test_check()',
+    details:
+      'The test files in tests/testthat/ are run by R CMD check through tests/testthat.R, which calls test_check("<package>"). Without that file the tests exist but R CMD check never runs them, so a broken package passes the check. usethis::use_testthat(3) creates the folder and the file. The automated check applies when tests/testthat/ exists next to DESCRIPTION: it reports a missing tests/testthat.R, and a tests/testthat.R without a test_check( call (comments ignored). It does not read the tests themselves.',
+    badExample: `mypkg/
+  DESCRIPTION
+  tests/
+    testthat/
+      test-hello.R
+    # no tests/testthat.R`,
+    goodExample: `mypkg/
+  DESCRIPTION
+  tests/
+    testthat.R          # library(testthat); library(mypkg); test_check("mypkg")
+    testthat/
+      test-hello.R`,
+    tags: ['testing', 'testthat'],
+    references: ['https://r-pkgs.org/testing-basics.html'],
+  },
+  {
+    id: 'pkg-authors-cre-email',
+    title: 'Name one maintainer with an email, and at least one author',
+    workflow: 'package',
+    category: 'structure',
+    severity: 'important',
+    enforcement: 'automated',
+    description: 'Authors@R needs exactly one person with role cre (with an email address) and one with role aut',
+    details:
+      'Every package needs at least one author (role "aut") and exactly one maintainer (role "cre"), and the maintainer must have an email address, because CRAN contacts the maintainer there. One person may have both roles: role = c("aut", "cre"). The automated check reads the person( calls in Authors@R (named arguments role and email) and reports no maintainer, more than one, a maintainer without an email, and no author. If Authors@R is absent and the older Maintainer field is used, that field must look like Name <name@example.org>. When Authors@R is built in another way (as.person(), a variable) the check stays silent rather than guess.',
+    badExample: `Authors@R:
+    person("Ada", "Lovelace", role = c("aut", "cre"))   # no email`,
+    goodExample: `Authors@R:
+    person("Ada", "Lovelace", email = "ada@example.org", role = c("aut", "cre"))`,
+    tags: ['description', 'maintainer', 'cran'],
+    references: [
+      'https://r-pkgs.org/description.html',
+      'https://cran.r-project.org/doc/manuals/r-release/R-exts.html',
+    ],
+  },
+  {
+    id: 'pkg-depends-packages',
+    title: 'Use Imports, not Depends, for the packages you need',
+    workflow: 'package',
+    category: 'dependency',
+    severity: 'important',
+    enforcement: 'automated',
+    description: 'List packages under Imports. Depends is for the R version, or for an extension package',
+    details:
+      'Depends attaches the listed packages to the search path whenever your package is loaded, which changes what users see and can mask their own functions. Imports loads the package only for your code. Use Depends only for the R version (R (>= 4.1)) or when your package extends another one and users need it attached, for example an extension of ggplot2. The automated check reports every Depends entry other than R. Extension packages are the legitimate exception, so read the message as a prompt to decide.',
+    badExample: `Depends:
+    R (>= 4.1),
+    dplyr`,
+    goodExample: `Depends:
+    R (>= 4.1)
+Imports:
+    dplyr`,
+    tags: ['dependencies', 'description'],
+    references: [
+      'https://r-pkgs.org/dependencies-mindset-background.html',
+      'https://r-pkgs.org/description.html',
+    ],
+  },
+  {
+    id: 'pkg-rd-value',
+    title: 'Describe the return value of every documented function',
+    workflow: 'package',
+    category: 'documentation',
+    severity: 'important',
+    enforcement: 'automated',
+    description: 'Every Rd file for a function needs a \\value section (roxygen: @return or @returns)',
+    details:
+      'CRAN requires a \\value section in the documentation of every exported function, also for functions that return nothing: say that the function is called for its side effects. roxygen2 writes the section from @return or @returns. The automated check reads the .Rd files directly in man/ and reports each one that has no \\value section, except data documentation (\\docType{data}), package documentation (\\docType{package}) and internal topics (\\keyword{internal}). It checks the generated Rd files, so run devtools::document() first. A package without a committed man/ directory is not checked.',
+    badExample: `#' Standard error of the mean
+#'
+#' @param x A numeric vector.
+#' @export
+se <- function(x) stats::sd(x) / sqrt(length(x))`,
+    goodExample: `#' Standard error of the mean
+#'
+#' @param x A numeric vector.
+#' @returns A single number.
+#' @export
+se <- function(x) stats::sd(x) / sqrt(length(x))
+
+#' Print a greeting
+#'
+#' @returns No return value, called for its side effects.
+#' @export
+greet <- function() cat("hello\\n")`,
+    tags: ['documentation', 'roxygen', 'cran'],
+    references: [
+      'https://contributor.r-project.org/cran-cookbook/docs_issues.html',
+      'https://r-pkgs.org/man.html',
+      'https://devguide.ropensci.org/pkg_building.html',
+    ],
+  },
+  {
+    id: 'pkg-testthat-in-suggests',
+    title: 'Declare testthat, knitr and rmarkdown when you use them',
+    workflow: 'package',
+    category: 'dependency',
+    severity: 'important',
+    enforcement: 'automated',
+    description: 'Tests need testthat in Suggests. Vignettes need knitr, rmarkdown and VignetteBuilder',
+    details:
+      'Tools that only the tests or the vignettes need belong in Suggests, and R CMD check fails when they are used but not declared. A package with tests/testthat/ needs testthat in Suggests (or Imports). A package with R Markdown vignettes in vignettes/ needs knitr and rmarkdown in Suggests and the field VignetteBuilder: knitr. usethis::use_testthat() and usethis::use_vignette() set these up. The automated check reports each missing declaration. Quarto vignettes are not checked.',
+    badExample: `# DESCRIPTION has no testthat and no VignetteBuilder
+mypkg/
+  DESCRIPTION
+  tests/testthat/test-hello.R
+  vignettes/intro.Rmd`,
+    goodExample: `# DESCRIPTION
+Suggests:
+    testthat (>= 3.0.0),
+    knitr,
+    rmarkdown
+VignetteBuilder: knitr`,
+    tags: ['testing', 'vignettes', 'dependencies'],
+    references: [
+      'https://r-pkgs.org/testing-basics.html',
+      'https://r-pkgs.org/vignettes.html',
+    ],
+  },
 ];

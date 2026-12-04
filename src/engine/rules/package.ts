@@ -33,7 +33,7 @@ async function testFiles(fsys: ProjectFs, dirPath: string): Promise<string[]> {
 }
 
 /** Full value of a DESCRIPTION field, including its indented continuation lines. */
-function fieldValue(desc: string, field: string): string | undefined {
+export function fieldValue(desc: string, field: string): string | undefined {
   const match = new RegExp(`^${field}:[ \\t]*(.*(?:\\r?\\n[ \\t]+.*)*)`, 'm').exec(desc.replace(/\r/g, ''));
   return match ? match[1].replace(/\s*\n\s*/g, ' ').trim() : undefined;
 }
