@@ -45,14 +45,24 @@ export const analysisRules: RuleDef[] = [
     workflows: ['analysis'],
     async run({ dirPath, fsys }) {
       const out: Finding[] = [];
-      for (const dir of ['data', 'R', 'output']) {
-        if (await isDirectoryAt(fsys, `${dirPath}/${dir}`)) continue;
+      // Three roles, each with accepted names: the sources do not prescribe one layout.
+      const roles: Array<{ role: string; names: string[] }> = [
+        { role: 'data', names: ['data', 'data-raw'] },
+        { role: 'code', names: ['R', 'src', 'scripts'] },
+        { role: 'results', names: ['output', 'outputs', 'results'] },
+      ];
+      for (const { role, names } of roles) {
+        let found = false;
+        for (const name of names) {
+          if (await isDirectoryAt(fsys, `${dirPath}/${name}`)) found = true;
+        }
+        if (found) continue;
         out.push({
           id: 'analysis-structure',
           severity: 'recommended',
           category: 'structure',
-          message: `Analysis project should have ${dir}/ directory`,
-          suggestions: [`Create a ${dir}/ directory`],
+          message: `Analysis project should have a ${role} directory (${names.map((n) => `${n}/`).join(', ')})`,
+          suggestions: [`Create a ${names[0]}/ directory`],
         });
       }
       return out;
@@ -71,7 +81,7 @@ export const analysisRules: RuleDef[] = [
           message: 'Analysis is not under version control (no .git directory found)',
           suggestions: [
             'Run usethis::use_git() (or the git init command) in the project directory and commit your code',
-            'Commit code, a data provenance note and renv.lock; git-ignore large or generated outputs (use Git LFS or DVC for large data)',
+            'Commit code, a data provenance note and renv.lock. Raw data that never changes needs no version tracking, but back it up in more than one place',
           ],
         },
       ];

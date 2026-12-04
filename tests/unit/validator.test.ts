@@ -160,7 +160,8 @@ describe('Validator', () => {
     it('should detect missing renv.lock', async () => {
       const result = await validator.validateProject(tempDir, 'renv');
       const lockError = result.findings.find((f) => f.id === 'renv-lock');
-      expect(lockError?.severity).toBe('critical');
+      // No renv/ folder: the project has not opted into renv yet, so this is a suggestion.
+      expect(lockError?.severity).toBe('recommended');
     });
 
     it('should check Shiny app structure', async () => {

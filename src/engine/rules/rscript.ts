@@ -22,7 +22,7 @@ function isSectionMarker(line: string): boolean {
   if (!t.startsWith('#')) return false;
   return SECTION_START.test(t) || t.endsWith('----') || t.endsWith('####') || t.endsWith('====');
 }
-const ERROR_HANDLING = /(?:^|[^\w.])(?:tryCatch|try|stopifnot|stop|withCallingHandlers)\(/;
+const ERROR_HANDLING = /(?:^|[^\w.])(?:tryCatch|try|stopifnot|stop|abort|cli_abort|withCallingHandlers)\(/;
 
 const R_FILE = /\.[Rr]$/;
 
@@ -334,7 +334,7 @@ export const rscriptRules: RuleDef[] = [
             hits.push({ file, line: i + 1, what: 'setwd()' });
             break;
           }
-          const abs = /["'](?:\/Users\/|\/home\/|[A-Za-z]:[\\/])/.exec(original[i] ?? '');
+          const abs = /["'](?:\/Users\/|\/home\/|~\/|[A-Za-z]:[\\/])/.exec(original[i] ?? '');
           if (abs && masked[i].includes(abs[0][0]) && !isComment(original[i].slice(0, abs.index))) {
             hits.push({ file, line: i + 1, what: 'an absolute path' });
             break;

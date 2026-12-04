@@ -66,7 +66,7 @@ list(
     enforcement: 'guidance',
     description: 'List all dependencies in target command',
     details:
-      'targets finds dependencies by static code analysis of each command and of the functions it calls, so a target only reruns when something it visibly mentions changes. Reference upstream targets by name in the command, pass them to functions as arguments, and track input files by declaring them as targets with `format = "file"` and referring to that target, instead of reading a file by path inside a helper function (edits to such a file would go unnoticed). This is guidance only and is not checked automatically.',
+      'targets tracks what each target depends on: a target reruns when an upstream target, a function it uses or a tracked file changes. Reference upstream targets by name in the command, pass them to functions as arguments, and track input files by declaring them as targets with `format = "file"` and referring to that target, instead of reading a file by path inside a helper function (edits to such a file would go unnoticed). This is guidance only and is not checked automatically.',
     badExample: `summarize_data <- function() {
   # the file path is hidden inside the function body, so targets
   # cannot tell when data/raw.csv changes
@@ -102,7 +102,7 @@ list(
     description:
       'Use dynamic branching with pattern = map() (or tarchetypes::tar_map() for static branching) to run one target over many inputs',
     details:
-      'Branching lets one target definition run over many inputs, with each branch cached and runnable on its own worker. Use dynamic branching (pattern = map(...)) when the number of branches is only known at run time and static branching with tarchetypes::tar_map() when you can list the values up front. To run branches in parallel, register a `crew` controller with `tar_option_set(controller = ...)` and call `tar_make()`; the older `tar_make_future()` is superseded by crew. This is guidance only and is not checked automatically.',
+      'Branching lets one target definition run over many inputs, with each branch cached and runnable on its own worker. Use dynamic branching (pattern = map(...)) when the number of branches is only known at run time and static branching with tarchetypes::tar_map() when you can list the values up front. To run branches in parallel, register a `crew` controller with `tar_option_set(controller = ...)` and call `tar_make()`. This is guidance only and is not checked automatically.',
     badExample: `list(
   tar_target(files, list.files("data", full.names = TRUE)),
   # one big target: any changed file reruns everything, no parallelism

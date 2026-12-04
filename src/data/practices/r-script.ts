@@ -9,9 +9,9 @@ export const rScriptPractices: Practice[] = [
     severity: 'recommended',
     enforcement: 'automated',
     description:
-      'Begin each script with a comment block saying what it does (purpose, author, date)',
+      'Begin each script with a comment saying what it does',
     details:
-      'A short header comment tells readers what the script does, who wrote it and when, before they read any code. The check is deliberately minimal: it looks at the `.R` and `.r` files in the project root (subdirectories are not examined), in alphabetical order, and reports one finding for the first script whose first line (after an optional byte order mark) does not start with `#`. A shebang line or any comment passes; the purpose, author and date suggested in the advice are not verified. Keep the header to a few lines and update it when the purpose changes. R for Data Science starts scripts with the packages they need and does not prescribe a header, so this header check is house guidance, not a rule from that book or from the tidyverse style guide.',
+      'A short header comment tells readers what the script does before they read any code. The check is deliberately minimal: it looks at the `.R` and `.r` files in the project root (subdirectories are not examined), in alphabetical order, and reports one finding for the first script whose first line (after an optional byte order mark) does not start with `#`. A shebang line or any comment passes; what the comment says is not verified. Keep the header to a few lines and update it when the purpose changes. R for Data Science starts scripts with the packages they need and does not prescribe a header, so this header check is house guidance, not a rule from that book or from the tidyverse style guide.',
     badExample: `library(dplyr)
 data <- read.csv("data/sales.csv")
 summary(data)`,
@@ -24,7 +24,6 @@ sales <- read.csv("data/sales.csv")
 summary(sales)`,
     tags: ['header', 'documentation'],
     references: [
-      'https://style.tidyverse.org/files.html',
       'https://r4ds.hadley.nz/workflow-scripts.html',
     ],
   },
@@ -156,7 +155,7 @@ main()`,
     enforcement: 'automated',
     description: 'Use tryCatch for error handling in production scripts',
     details:
-      'Unhandled errors stop a script halfway and leave partial output behind, whereas tryCatch lets you log a clear message and clean up. This is a heuristic check: it scans `.R` and `.r` files in the project root and one subdirectory level and reports the first file of more than 60 lines in which no line (other than full-line comments) contains tryCatch(, try(, stopifnot(, stop( or withCallingHandlers(. Other styles such as rlang::abort() or cli::cli_abort() are not recognised, and it cannot tell whether the risky steps are the ones wrapped. Wrap fragile steps (file reads, downloads, database calls) and validate inputs early.',
+      'Unhandled errors stop a script halfway and leave partial output behind, whereas tryCatch lets you log a clear message and clean up. This is a heuristic check: it scans `.R` and `.r` files in the project root and one subdirectory level and reports the first file of more than 60 lines in which no line (other than full-line comments) contains tryCatch(, try(, stopifnot(, stop(, abort( (rlang), cli_abort( (cli) or withCallingHandlers(. It cannot tell whether the risky steps are the ones wrapped. Wrap fragile steps (file reads, downloads, database calls) and validate inputs early.',
     badExample: `# (flagged once the script exceeds 60 lines without any error handling)
 df <- read.csv("data/input.csv")
 scores <- jsonlite::fromJSON(readLines("https://example.com/api/scores.json"))
@@ -173,7 +172,6 @@ write.csv(df, "output/scored.csv")`,
     tags: ['error-handling', 'robustness'],
     references: [
       'https://adv-r.hadley.nz/conditions.html',
-      'https://style.tidyverse.org/syntax.html',
     ],
   },
   {
@@ -212,11 +210,16 @@ dev.off()`,
     enforcement: 'automated',
     description: 'Scripts should run from any machine without editing paths',
     details:
-      'A script that calls setwd() or reads from a path like "/Users/me/data.csv" or "C:/Users/me/data.csv" only works on one computer. This is a heuristic: it looks at the `.R` files in the project root and in first-level subdirectories, ignores comments and the text inside strings when looking for setwd(), and reports one finding for the first script that calls setwd() or contains a string literal that starts with a Unix home path (/Users/, /home/) or a Windows drive letter. Use project-relative paths with here::here() or an RStudio/Positron project instead.',
+      'A script that calls setwd() or reads from a path like "/Users/me/data.csv" or "C:/Users/me/data.csv" only works on one computer. This is a heuristic: it looks at the `.R` files in the project root and in first-level subdirectories, ignores comments and the text inside strings when looking for setwd(), and reports one finding for the first script that calls setwd() or contains a string literal that starts with a Unix home path (/Users/, /home/), a home-directory shortcut (~/) or a Windows drive letter. Use project-relative paths with here::here() or an RStudio/Positron project instead.',
     badExample: `setwd("/Users/me/project")
 raw <- read.csv("/Users/me/project/data/raw.csv")`,
     goodExample: `raw <- read.csv(here::here("data", "raw.csv"))`,
     tags: ['paths', 'reproducibility'],
-    references: ['https://here.r-lib.org/', 'https://r4ds.hadley.nz/workflow-scripts.html'],
+    references: [
+      'https://here.r-lib.org/',
+      'https://r4ds.hadley.nz/workflow-scripts.html',
+      'https://www.tidyverse.org/blog/2017/12/workflow-vs-script/',
+      'https://lintr.r-lib.org/reference/absolute_path_linter.html',
+    ],
   },
 ];
