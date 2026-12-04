@@ -4,7 +4,7 @@ import { anyExists, findFiles, isGolemApp, maskRSource, pathExists, readText } f
 
 const TOP_LEVEL_FILES = ['app.R', 'server.R', 'ui.R', 'global.R'];
 
-interface SourceFile {
+export interface SourceFile {
   file: string;
   text: string;
   /** Text without full-line and trailing comments, for keyword matching. */
@@ -31,7 +31,7 @@ async function isDir(fsys: ProjectFs, p: string): Promise<boolean> {
 }
 
 /** Shiny source: app.R, server.R, ui.R, global.R and R/*.R inside the project. */
-async function loadShinySources(fsys: ProjectFs, dirPath: string): Promise<SourceFile[]> {
+export async function loadShinySources(fsys: ProjectFs, dirPath: string): Promise<SourceFile[]> {
   const files: string[] = [];
   for (const name of TOP_LEVEL_FILES) {
     const full = fsys.join(dirPath, name);
