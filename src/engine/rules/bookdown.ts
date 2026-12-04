@@ -13,7 +13,7 @@ export const bookdownRules: RuleDef[] = [
       return [
         {
           id: 'bookdown-config',
-          severity: 'important',
+          severity: 'recommended',
           category: 'structure',
           message: 'Bookdown project should have _bookdown.yml',
           suggestions: ['Create _bookdown.yml with book configuration'],
@@ -29,9 +29,9 @@ export const bookdownRules: RuleDef[] = [
       return [
         {
           id: 'bookdown-index',
-          severity: 'critical',
+          severity: 'important',
           category: 'structure',
-          message: 'Bookdown book must have index.Rmd',
+          message: 'Bookdown book should have index.Rmd (optional, but if present it is merged first)',
           suggestions: ['Create index.Rmd with the book YAML header and introduction'],
         },
       ];

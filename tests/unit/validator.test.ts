@@ -188,7 +188,7 @@ describe('Validator', () => {
       const configError = result.findings.find((f) => f.id === 'bookdown-config');
 
       expect(configError).toBeDefined();
-      expect(configError?.severity).toBe('important');
+      expect(configError?.severity).toBe('recommended');
     });
 
     it('should validate blogdown site', async () => {

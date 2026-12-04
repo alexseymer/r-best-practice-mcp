@@ -6,11 +6,11 @@ export const bookdownPractices: Practice[] = [
     title: 'Create a _bookdown.yml configuration file',
     workflow: 'bookdown',
     category: 'structure',
-    severity: 'important',
+    severity: 'recommended',
     enforcement: 'automated',
     description: 'Define the book file name, output directory and chapter list in _bookdown.yml',
     details:
-      '`_bookdown.yml` is the file bookdown reads for the output file name (`book_filename`), output directory (`output_dir`), explicit chapter list (`rmd_files`), UI strings and label prefixes, so `bookdown::render_book()` behaves the same on every machine. Create it in the project root. The check only tests that `_bookdown.yml` (or the alternative spelling `_bookdown.yaml`) exists in the project root; it does not read the file or verify any key.',
+      '`_bookdown.yml` is the file bookdown reads for the output file name (`book_filename`), output directory (`output_dir`), explicit chapter list (`rmd_files`), UI strings and label prefixes, so `bookdown::render_book()` behaves the same on every machine. Create it in the project root. The check only tests that `_bookdown.yml` (or the alternative spelling `_bookdown.yaml`) exists in the project root; it does not read the file or verify any key. The file is optional: bookdown works without it and uses defaults.',
     badExample: `my-book/
   index.Rmd
   01-intro.Rmd
@@ -27,8 +27,8 @@ rmd_files:
   - 02-methods.Rmd`,
     tags: ['bookdown', 'configuration'],
     references: [
-      'https://bookdown.org/yihui/bookdown/configuration.html',
-      'https://bookdown.org/yihui/bookdown/usage.html',
+      'https://pkg.yihui.org/bookdown/configuration',
+      'https://pkg.yihui.org/bookdown/usage',
     ],
   },
   {
@@ -36,11 +36,11 @@ rmd_files:
     title: 'Use index.Rmd as introduction',
     workflow: 'bookdown',
     category: 'structure',
-    severity: 'critical',
+    severity: 'important',
     enforcement: 'automated',
     description: 'Place introduction content in index.Rmd (first chapter)',
     details:
-      'bookdown treats `index.Rmd` as the first file of the book and reads the book-wide YAML metadata from it; it also becomes the home page of the HTML output. Keep the title, author and output settings in its YAML header and write the preface or introduction below. The check only tests that a file named exactly `index.Rmd` exists in the project root; the content of its YAML header is not verified.',
+      'bookdown treats `index.Rmd` as the first file of the book and reads the book-wide YAML metadata from it; it also becomes the home page of the HTML output. The file is optional, but if it exists it is always merged first. Keep the title, author and output settings in its YAML header and write the preface or introduction below. The check only tests that a file named exactly `index.Rmd` exists in the project root; the content of its YAML header is not verified.',
     badExample: `my-book/
   _bookdown.yml
   01-intro.Rmd
@@ -56,8 +56,8 @@ site: bookdown::bookdown_site
 This book explains how we analyse flight delays.`,
     tags: ['bookdown', 'structure'],
     references: [
-      'https://bookdown.org/yihui/bookdown/usage.html',
-      'https://bookdown.org/yihui/bookdown/build-the-book.html',
+      'https://pkg.yihui.org/bookdown/usage',
+      'https://pkg.yihui.org/bookdown/build-the-book',
     ],
   },
   {
@@ -82,8 +82,8 @@ This book explains how we analyse flight delays.`,
   03-results.Rmd`,
     tags: ['naming', 'organization'],
     references: [
-      'https://bookdown.org/yihui/bookdown/usage.html',
-      'https://bookdown.org/yihui/bookdown/configuration.html',
+      'https://pkg.yihui.org/bookdown/usage',
+      'https://pkg.yihui.org/bookdown/configuration',
     ],
   },
   {
@@ -112,8 +112,8 @@ bookdown::pdf_book:
 bookdown::epub_book: default`,
     tags: ['bookdown', 'output'],
     references: [
-      'https://bookdown.org/yihui/bookdown/output-formats.html',
-      'https://bookdown.org/yihui/bookdown/build-the-book.html',
+      'https://pkg.yihui.org/bookdown/output-formats',
+      'https://pkg.yihui.org/bookdown/build-the-book',
     ],
   },
   {
@@ -148,9 +148,9 @@ Table \\@ref(tab:cars-table) lists the first observations.
 # Methods {#methods}`,
     tags: ['bookdown', 'documentation'],
     references: [
-      'https://bookdown.org/yihui/bookdown/cross-references.html',
-      'https://bookdown.org/yihui/bookdown/figures.html',
-      'https://bookdown.org/yihui/bookdown/tables.html',
+      'https://pkg.yihui.org/bookdown/cross-references',
+      'https://pkg.yihui.org/bookdown/figures',
+      'https://pkg.yihui.org/bookdown/tables',
     ],
   },
   {
@@ -180,8 +180,8 @@ Render all formats:
     Rscript -e 'bookdown::render_book("index.Rmd", "all")'`,
     tags: ['documentation', 'readme'],
     references: [
-      'https://bookdown.org/yihui/bookdown/build-the-book.html',
-      'https://bookdown.org/yihui/bookdown/',
+      'https://pkg.yihui.org/bookdown/build-the-book',
+      'https://pkg.yihui.org/bookdown/',
     ],
   },
 ];

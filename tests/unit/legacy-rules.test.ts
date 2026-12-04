@@ -193,9 +193,9 @@ describe('legacy validator rules', () => {
   });
 
   describe('bookdown-config', () => {
-    it('is important, suggests _bookdown.yml, accepts either extension', async () => {
+    it('is recommended, suggests _bookdown.yml, accepts either extension', async () => {
       const f = (await only('bookdown', 'bookdown-config'))[0];
-      expect(f.severity).toBe('important');
+      expect(f.severity).toBe('recommended');
       expect(f.category).toBe('structure');
       expect(f.suggestions?.join(' ')).toContain('_bookdown.yml');
       createFile(dir, '_bookdown.yaml', 'x');
@@ -206,7 +206,7 @@ describe('legacy validator rules', () => {
       expect(await only('bookdown', 'bookdown-config')).toHaveLength(0);
     });
     it('practice severity matches the rule', () => {
-      expect(ALL_PRACTICES.find((p) => p.id === 'bookdown-config')?.severity).toBe('important');
+      expect(ALL_PRACTICES.find((p) => p.id === 'bookdown-config')?.severity).toBe('recommended');
     });
   });
 

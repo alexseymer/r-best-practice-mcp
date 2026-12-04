@@ -24,6 +24,12 @@ are removed. The last version with them is tagged `v0.8.5-legacy`.
   no root `app.R`); `shiny-validation` counts a shinyvalidate `InputValidator` only when `$enable()` is called. Texts: `callModule()`
   is superseded, not deprecated; `load_app_env()` is superseded by `load_app_support()`; `shinytest-recordings` is retitled
   (prefer `expect_values()`, `record_test()` is a starting point); `shiny-readme` cites Engineering Production-Grade Shiny Apps.
+- Quarto, bookdown and blogdown practices corrected after the dossier audit: `quarto-yaml` is skipped in a Quarto project (a
+  `_quarto.yml` or `_metadata.yml` supplies the metadata) and no longer asks for author and date; `bookdown-index` is
+  `important` (was `critical`) and `bookdown-config` is `recommended` (was `important`), because both files are optional;
+  `blogdown-theme` passes when the Hugo configuration declares a module. Texts: `quarto-caching` no longer says caching needs
+  the knitr engine and asks to commit `_freeze/`; `quarto-tables` no longer prescribes `kable()` or `gt`. All
+  `bookdown.org/yihui/...` references now point to their `pkg.yihui.org` addresses, which return 200 without redirects.
 - `plumber-validation` no longer treats any `if (` as validation. A validation helper, `stopifnot()`, `req()`, or a guard such as `if (is.null(x)) stop(...)` counts; a plain `if` does not.
 - `check_project` requires an absolute `path` (`INVALID_PARAMETER`) and reports a file given in place of a folder as
   `NOT_A_FOLDER`.
