@@ -122,6 +122,18 @@ export async function readText(fsys: ProjectFs, filePath: string): Promise<strin
   }
 }
 
+/**
+ * A golem app is an R package: the app is built from R/app_ui.R and R/app_server.R (and has inst/golem-config.yml), and
+ * a root app.R is not required. Layout checks for app.R or ui.R/server.R do not apply to it.
+ */
+export async function isGolemApp(fsys: ProjectFs, dirPath: string): Promise<boolean> {
+  if (await pathExists(fsys, fsys.join(dirPath, 'inst', 'golem-config.yml'))) return true;
+  return (
+    (await pathExists(fsys, fsys.join(dirPath, 'R', 'app_ui.R'))) &&
+    (await pathExists(fsys, fsys.join(dirPath, 'R', 'app_server.R')))
+  );
+}
+
 export async function pathExists(fsys: ProjectFs, p: string): Promise<boolean> {
   try {
     await fsys.stat(p);

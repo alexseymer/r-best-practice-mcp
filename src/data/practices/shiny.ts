@@ -10,7 +10,7 @@ export const shinyPractices: Practice[] = [
     enforcement: 'automated',
     description: 'Use ui.R/server.R or modular app.R with clear sections',
     details:
-      'A single long app.R that mixes layout, reactive logic and helper functions is hard to read, review and test. Keep the UI and server in clearly separated objects or files, and move helpers into R/. The automated check is a size heuristic on app.R only: it flags an app.R of more than 200 lines that defines both ui and server (an assignment to ui and server at the start of a line, comments ignored) when the project has no R/ directory, no ui.R or server.R file and no source() call.',
+      'A single long app.R that mixes layout, reactive logic and helper functions is hard to read, review and test. Keep the UI and server in clearly separated objects or files, and move helpers into R/. The automated check is a size heuristic on app.R only: it flags an app.R of more than 200 lines that defines both ui and server (an assignment to ui and server at the start of a line, comments ignored) when the project has no R/ directory, no ui.R or server.R file and no source() call. Since Shiny 1.5.0 the files in R/ are loaded automatically (loadSupport), so a plain source() call for them is not needed.',
     badExample: `# app.R (400+ lines)
 library(shiny)
 
@@ -116,7 +116,7 @@ shinyApp(ui, server)`,
     enforcement: 'automated',
     description: 'Check input validity before processing',
     details:
-      'Inputs are empty or invalid at startup and whenever users make mistakes, which otherwise surfaces as cryptic R errors in the UI. Use req() to wait for required values, validate()/need() for friendly messages, or shinyvalidate/shinyFeedback for field-level checks. The automated check is a keyword heuristic: it flags apps whose source (app.R, ui.R, server.R, global.R and R/*.R, comments ignored) reads input$ or input[[ but nowhere contains req(, validate( (or a validate_*() helper), need(, InputValidator or shinyFeedback. It does not check that the validation covers every input.',
+      'Inputs are empty or invalid at startup and whenever users make mistakes, which otherwise surfaces as cryptic R errors in the UI. Use req() to wait for required values, validate()/need() for friendly messages, or shinyvalidate/shinyFeedback for field-level checks. A shinyvalidate InputValidator shows no message until iv$enable() is called. The automated check is a keyword heuristic: it flags apps whose source (app.R, ui.R, server.R, global.R and R/*.R, comments ignored) reads input$ or input[[ but nowhere contains req(, validate( (or a validate_*() helper), need(, shinyFeedback, or an InputValidator together with a call to $enable(. It does not check that the validation covers every input.',
     badExample: `server <- function(input, output, session) {
   output$hist <- renderPlot({
     hist(rnorm(input$n), main = input$title)
@@ -145,7 +145,7 @@ shinyApp(ui, server)`,
     enforcement: 'automated',
     description: 'Break large apps into reusable modules with moduleServer()',
     details:
-      'Modules give a piece of an app its own namespace so IDs cannot collide, and let you reuse and test it in isolation. Write a UI function taking an id and a server function using moduleServer() (Shiny >= 1.5.0). The older callModule() is deprecated since Shiny 1.5.0, although the check still accepts it. The automated check is a size heuristic: it flags apps whose Shiny source (app.R, ui.R, server.R, global.R and R/*.R, including subdirectories; comments count towards the lines) has more than 300 lines in total and whose code, with comments removed, contains neither moduleServer( nor callModule(. It does not check that modules are used well.',
+      'Modules give a piece of an app its own namespace so IDs cannot collide, and let you reuse and test it in isolation. Write a UI function taking an id and a server function using moduleServer() (Shiny >= 1.5.0). The older callModule() is superseded by moduleServer() (recommended since Shiny 1.5.0); it still works and is still maintained, and the check still accepts it. The automated check is a size heuristic: it flags apps whose Shiny source (app.R, ui.R, server.R, global.R and R/*.R, including subdirectories; comments count towards the lines) has more than 300 lines in total and whose code, with comments removed, contains neither moduleServer( nor callModule(. It does not check that modules are used well.',
     badExample: `# One server function with repeated, hand-prefixed ids
 server <- function(input, output, session) {
   output$sales_plot <- renderPlot(plot(sales_data(input$sales_region)))
@@ -210,7 +210,7 @@ regionPlotServer <- function(id, get_data) {
     enforcement: 'automated',
     description: 'Document how to run the app and use its features',
     details:
-      'A README tells new users and deployers what the app does, which packages it needs and how to start it. Include the purpose, install steps, the run command and any required data or environment variables. The automated check only verifies that README.md exists in the project root (README.Rmd or a README in a subdirectory does not count); it does not read the content.',
+      'A README tells new users and deployers what the app does, which packages it needs and how to start it. Include the purpose, install steps, the run command and any required data or environment variables. The automated check only verifies that README.md exists in the project root (README.Rmd or a README in a subdirectory does not count); it does not read the content. Engineering Production-Grade Shiny Apps lists a README among the documentation of a Shiny project.',
     badExample: `myapp/
   app.R
   data/
@@ -225,10 +225,7 @@ regionPlotServer <- function(id, get_data) {
 # Survey explorer
 Run locally: shiny::runApp("myapp")`,
     tags: ['documentation', 'readme'],
-    references: [
-      'https://shiny.posit.co/r/articles/build/app-formats/',
-      'https://mastering-shiny.org/basic-app.html',
-    ],
+    references: ['https://engineering-shiny.org/structuring-project.html'],
   },
   {
     id: 'shiny-structure',
@@ -239,7 +236,7 @@ Run locally: shiny::runApp("myapp")`,
     enforcement: 'automated',
     description: 'Provide app.R, or both ui.R and server.R, in the app directory',
     details:
-      'Shiny and hosting platforms such as shinyapps.io and Posit Connect recognise an app by app.R or by the pair ui.R and server.R. Without them runApp() and deployment cannot find the app. The automated check reports a project that has neither app.R nor both ui.R and server.R in its root.',
+      'Shiny and hosting platforms such as shinyapps.io and Posit Connect recognise an app by app.R or by the pair ui.R and server.R. Without them runApp() and deployment cannot find the app. The automated check reports a project that has neither app.R nor both ui.R and server.R in its root. A golem app is exempt: it is an R package built from R/app_ui.R and R/app_server.R (or with inst/golem-config.yml) and needs no root app.R.',
     badExample: `myapp/
   my_dashboard.R
   helpers.R

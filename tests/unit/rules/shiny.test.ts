@@ -38,12 +38,17 @@ shinyApp(ui, server)
     it.each([
       'req(input$n)',
       'validate(need(input$n > 0, "positive"))',
-      'InputValidator$new()',
+      'iv <- InputValidator$new()\niv$enable()',
       'validate_inputs(input$n)',
       'shinyFeedback::feedback("n", TRUE)',
     ])('is satisfied by %s', async (snippet) => {
       createFile(dir, 'app.R', `${noValidation}\n${snippet}\n`);
       expect(await idsFor(dir, 'shiny')).not.toContain('shiny-validation');
+    });
+
+    it('is not satisfied by an InputValidator that is never enabled', async () => {
+      createFile(dir, 'app.R', `${noValidation}\niv <- InputValidator$new()\niv$add_rule("n", sv_required())\n`);
+      expect(await idsFor(dir, 'shiny')).toContain('shiny-validation');
     });
 
     it('is not satisfied by a keyword only in a comment', async () => {

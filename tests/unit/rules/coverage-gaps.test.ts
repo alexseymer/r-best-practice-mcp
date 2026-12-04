@@ -280,3 +280,40 @@ describe('lowercaseTitleWords', () => {
     expect(lowercaseTitleWords('Tools for Data (experimental)')).toEqual(['experimental']);
   });
 });
+
+describe('golem apps are exempt from the app.R layout checks', () => {
+  let dir: string;
+  beforeEach(() => {
+    dir = createTempDir();
+  });
+  afterEach(() => cleanupTempDir(dir));
+
+  const golemByFiles = {
+    DESCRIPTION: 'Package: myapp\nVersion: 0.0.1\nImports: golem, shiny\n',
+    'R/app_ui.R': 'app_ui <- function(request) tagList()\n',
+    'R/app_server.R': 'app_server <- function(input, output, session) {}\n',
+  };
+
+  it.each([
+    ['shiny', 'shiny-structure'],
+    ['shinytest', 'shinytest-app'],
+  ] as const)('%s: %s passes for a golem app with R/app_ui.R and R/app_server.R', async (workflow, id) => {
+    for (const [name, content] of Object.entries(golemByFiles)) createFile(dir, name, content);
+    expect(await idsFor(dir, workflow)).not.toContain(id);
+  });
+
+  it('recognises a golem app by inst/golem-config.yml', async () => {
+    createFile(dir, 'DESCRIPTION', 'Package: myapp\nVersion: 0.0.1\n');
+    createFile(dir, 'inst/golem-config.yml', 'default:\n  golem_name: myapp\n');
+    expect(await idsFor(dir, 'shiny')).not.toContain('shiny-structure');
+  });
+
+  it.each([
+    ['shiny', 'shiny-structure'],
+    ['shinytest', 'shinytest-app'],
+  ] as const)('%s: %s still reports a plain project without app.R', async (workflow, id) => {
+    createFile(dir, 'README.md', '# not an app\n');
+    createFile(dir, 'R/helpers.R', 'f <- function() 1\n');
+    expect(await idsFor(dir, workflow)).toContain(id);
+  });
+});
