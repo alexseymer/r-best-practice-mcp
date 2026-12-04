@@ -40,6 +40,17 @@ list(
 `,
       },
       {
+        path: '.gitignore',
+        content: `# targets data store
+_targets/
+
+# R
+.Rhistory
+.RData
+.Rproj.user/
+`,
+      },
+      {
         path: 'README.md',
         content: `# ${projectName}
 

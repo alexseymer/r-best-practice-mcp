@@ -128,4 +128,22 @@ list(
       'https://books.ropensci.org/targets/crew.html',
     ],
   },
+  {
+    id: 'targets-gitignore-store',
+    title: 'Keep the targets store out of Git',
+    workflow: 'targets',
+    category: 'structure',
+    severity: 'recommended',
+    enforcement: 'automated',
+    description: 'Consider adding _targets/ to .gitignore',
+    details:
+      'The _targets/ folder holds the pipeline data store and can grow large and change on every run. The targets manual describes it as generated output that is usually not committed, apart from optionally _targets/meta/ for sharing the pipeline state. The check applies when _targets.R exists and reports when the root .gitignore (or its absence) does not ignore _targets. It is a heuristic about workflow preference, so the message starts with Consider.',
+    badExample: `# no .gitignore, or one that never mentions _targets/
+_targets.R
+_targets/objects/big_model`,
+    goodExample: `# .gitignore
+_targets/`,
+    tags: ['targets', 'git'],
+    references: ['https://books.ropensci.org/targets/projects.html'],
+  },
 ];

@@ -115,4 +115,41 @@ renv::status()`,
       'https://rstudio.github.io/renv/articles/collaborating.html',
     ],
   },
+  {
+    id: 'renv-activate-profile',
+    title: 'Load renv from .Rprofile',
+    workflow: 'renv',
+    category: 'dependency',
+    severity: 'important',
+    enforcement: 'automated',
+    description: 'renv/activate.R must be sourced from .Rprofile so R starts the project library',
+    details:
+      'renv/activate.R only takes effect when the project .Rprofile sources it; renv::init() and renv::activate() write that line. Without it, a collaborator who opens the project uses their own library and renv::restore() has no effect on a normal session. The check reports a project that has renv/activate.R but no .Rprofile, or an .Rprofile without a source() call that names renv/activate.R. Comments are ignored. It does not run R.',
+    badExample: `# renv/activate.R exists, but .Rprofile is missing or empty
+# R starts with the user library, not the project library`,
+    goodExample: `# .Rprofile
+source("renv/activate.R")`,
+    tags: ['renv', 'setup'],
+    references: ['https://rstudio.github.io/renv/articles/collaborating.html', 'https://rstudio.github.io/renv/articles/renv.html'],
+  },
+  {
+    id: 'renv-gitignore-overreach',
+    title: 'Do not ignore the files renv needs',
+    workflow: 'renv',
+    category: 'dependency',
+    severity: 'important',
+    enforcement: 'automated',
+    description: 'Consider committing renv.lock, renv/activate.R, renv/settings.json and .Rprofile',
+    details:
+      'Collaborators restore an environment from renv.lock and bootstrap renv through renv/activate.R and .Rprofile; renv/settings.json holds project settings. The renv documentation says to commit these and to ignore only the library folders, which renv does in renv/.gitignore. The check reads the root .gitignore (comments, negation with !, *, ?, **, a trailing / and a leading /) and reports when one of the four files exists and is ignored, directly or through an ignored parent directory. It is a heuristic that does not read nested or global ignore files, so the message starts with Consider.',
+    badExample: `# .gitignore
+renv/
+renv.lock
+.Rprofile`,
+    goodExample: `# .gitignore (renv keeps its own renv/.gitignore for the library)
+.Rproj.user
+.Rhistory`,
+    tags: ['renv', 'git'],
+    references: ['https://rstudio.github.io/renv/articles/collaborating.html', 'https://rstudio.github.io/renv/articles/renv.html'],
+  },
 ];

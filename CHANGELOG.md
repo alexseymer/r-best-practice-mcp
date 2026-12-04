@@ -58,6 +58,11 @@ are removed. The last version with them is tagged `v0.8.5-legacy`.
   (`_freeze/` ignored in `.gitignore` while `freeze` is on), `bookdown-chapter-heading` (a chapter file that does not start with a
   level-1 heading) and `bookdown-figure-label-chars` (a captioned figure chunk whose label has characters other than letters,
   digits, `/` and `-`).
+- Six new project hygiene practices from the dossier (Tier A): `renv-activate-profile` (`renv/activate.R` exists but `.Rprofile`
+  does not source it), `renv-gitignore-overreach` (`.gitignore` hides `renv.lock`, `renv/activate.R`, `renv/settings.json` or
+  `.Rprofile`; negations are honoured), `targets-gitignore-store` (`_targets/` is not ignored), `rscript-no-rm-all`
+  (`rm(list = ls())`), `rscript-no-install-packages` (`install.packages()`, `remotes::install_*()` and the like outside
+  install/setup scripts) and `analysis-no-saved-workspace` (`.RData`, `.Rhistory` in the project root).
 - The package template is corrected so that it follows these rules: the maintainer's email is a named `email =` argument (it was
   passed as the family name), `LICENSE` is the short stub with `LICENSE.md` for the full text and an `.Rbuildignore`, the
   year is the current year, and `tests/testthat.R` and `Config/testthat/edition: 3` are added.
