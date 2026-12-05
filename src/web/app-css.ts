@@ -78,6 +78,20 @@ h1 { margin: 0 0 8px; font-size: 1.75rem; line-height: 1.2; letter-spacing: -0.0
 h1 .mcp { color: var(--accent); }
 .lead { margin: 0 0 20px; max-width: 65ch; color: var(--muted); }
 
+/* ---------- overview ---------- */
+.cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 20px; }
+a.btn { display: inline-flex; align-items: center; text-decoration: none; color: var(--text); }
+.btn.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.section { margin: 32px 0 10px; font-size: 1.125rem; }
+.steps, .usp { margin: 0 0 12px; padding-left: 22px; max-width: 75ch; }
+.steps li, .usp li { margin: 6px 0; }
+.example { margin: 8px 0 12px; }
+.table-wrap { overflow-x: auto; margin: 8px 0 16px; }
+table { border-collapse: collapse; width: 100%; min-width: 520px; font-size: 0.9375rem; background: var(--surface); }
+th, td { text-align: left; padding: 9px 12px; border: 1px solid var(--border); vertical-align: top; }
+thead th { color: var(--muted); font-weight: 600; }
+tbody th { font-weight: 600; }
+
 .tabs { display: flex; gap: 4px; overflow-x: auto; }
 .tab {
   appearance: none; background: none; border: 0; border-bottom: 3px solid transparent;

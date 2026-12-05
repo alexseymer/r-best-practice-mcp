@@ -88,6 +88,7 @@ are removed. The last version with them is tagged `v0.8.5-legacy`.
   Node 20 and 22, and the Docker image uses Node 22.
 
 ### Added
+- The information page opens on a new Overview tab that works as a landing page: what the server does, how it works, what makes it different, a comparison with documentation search and with the R-session MCP servers. Practices, System and Setup stay as they were.
 - A hosted HTTP server (`node dist/http.js`): MCP over Streamable HTTP at `POST /mcp` and `GET /health`. In this mode the
   server offers `check_files`, which validates files sent as text, instead of `check_project`, and it never reads its own
   disk for a client. It limits requests per client, body size and concurrency, checks the `Origin` header, and does not log

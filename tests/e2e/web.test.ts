@@ -49,7 +49,7 @@ describe('web page', () => {
       expect(res.status).toBe(200);
       expect(res.headers.get('content-type')).toBe('text/html; charset=utf-8');
       const html = await res.text();
-      for (const id of ['tab-practices', 'tab-system', 'tab-setup', 'panel-practices', 'panel-system', 'panel-setup']) {
+      for (const id of ['tab-overview', 'tab-practices', 'tab-system', 'tab-setup', 'panel-overview', 'panel-practices', 'panel-system', 'panel-setup']) {
         expect(html).toContain(`id="${id}"`);
       }
       expect(html).toContain('<script src="/app.js" defer></script>');
