@@ -67,6 +67,11 @@ are removed. The last version with them is tagged `v0.8.5-legacy`.
   (`.Rhistory`, `.RData`, `.Rproj.user`, `.httr-oauth`, `.Renviron`, `.Ruserdata` in `.gitignore`), `shinytest-snaps-hygiene`
   (commit `_snaps`, ignore `*.new.*`), `quarto-params-declared` (`params$x` without a `params:` entry, for Quarto and R
   Markdown), `rscript-no-attach` and `rscript-no-debug-leftovers` (`browser()`, `debug()`, `trace()`).
+- Nine more package practices from the dossier (Tier B): `pkg-namespace-generated`, `pkg-testthat-edition`, `pkg-news-md`,
+  `pkg-exact-version-pin` (`==` in Depends, Imports, LinkingTo), `pkg-prefer-authors-r`, `pkg-description-urls` (`URL` and
+  `BugReports`), `pkg-ci-workflow` (R CMD check in GitHub Actions, outdated `@v1` actions), `pkg-vignette-metadata`
+  (`%\VignetteIndexEntry` equals the title, `%\VignetteEngine` set) and `pkg-citation-bibentry`. The package template now
+  ships `NEWS.md` and an `R-CMD-check` workflow; it cannot know the repository URL, so `pkg-description-urls` stays open for it.
 - The package template is corrected so that it follows these rules: the maintainer's email is a named `email =` argument (it was
   passed as the family name), `LICENSE` is the short stub with `LICENSE.md` for the full text and an `.Rbuildignore`, the
   year is the current year, and `tests/testthat.R` and `Config/testthat/edition: 3` are added.

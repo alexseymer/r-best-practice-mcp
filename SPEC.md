@@ -69,7 +69,7 @@ Four guided prompts. Each tells the assistant which questions to ask and how to 
 | --- | --- |
 | `POST /mcp` | MCP requests. Stateless: every request gets its own short-lived server, and answers are plain JSON. `GET` and `DELETE` return 405. |
 | `GET /health` | `status`, `version`, `mode`, `build` (`commit`, `builtAt`) and `uptimeSeconds`. |
-| `GET /` | The information page with three sections: **Practices** (search and filter the 104 practices, open one for its details, examples and references, deep links such as `/#practices/pkg-readme`), **System** (status, version, build, uptime, counts, limits, tools, endpoints) and **Setup** (copyable configuration for Claude Code, Claude Desktop, Cursor and VS Code, for the hosted server and for a local install). `/dashboard` redirects to `/`. |
+| `GET /` | The information page with three sections: **Practices** (search and filter the 113 practices, open one for its details, examples and references, deep links such as `/#practices/pkg-readme`), **System** (status, version, build, uptime, counts, limits, tools, endpoints) and **Setup** (copyable configuration for Claude Code, Claude Desktop, Cursor and VS Code, for the hosted server and for a local install). `/dashboard` redirects to `/`. |
 | `GET /api/practices`, `GET /api/system` | Read-only JSON for the page. `/api/system` shows no host details, paths or secrets. |
 | `GET /app.css`, `/app.js`, `/favicon.svg` | The page's assets. Served with gzip and an ETag. |
 
@@ -122,7 +122,7 @@ Detection gives a workflow, a confidence from 0 to 100, and the indicators that 
 Practices are data. Each is one object in `src/data/practices/<workflow>.ts` with an id, title, workflow, category,
 severity, enforcement, description, details, good and bad examples, tags and references.
 
-- **Enforcement:** `automated` (a rule checks it) or `guidance` (advice only). Today: 104 practices, 93 automated and 11
+- **Enforcement:** `automated` (a rule checks it) or `guidance` (advice only). Today: 113 practices, 102 automated and 11
   guidance.
 - **Severity:** `critical`, `important`, `recommended`, `info`.
 - **Rules:** each automated practice has one rule with the same id in `src/engine/rules/`. Tests fail if a rule has no
@@ -170,7 +170,7 @@ it replaces an existing file.
 | `src/http.ts`, `src/http-server.ts`, `src/http-config.ts`, `src/rate-limit.ts` | The hosted HTTP server: entry point, routes and guards, settings, rate limiter. |
 | `src/web/` | The information page: HTML, CSS and JavaScript as strings, and the routes that serve them. |
 | `src/engine/` | Detector, validator, rule registry (`rules/`), template generator (`templates/`), file-system adapter. |
-| `src/data/` | Knowledge base and the 104 practices. |
+| `src/data/` | Knowledge base and the 113 practices. |
 | `src/utils/`, `src/types/` | Logging, file helpers, parameter parsing, shared types. |
 
 The file system is reached through the `ProjectFs` interface. The server uses the disk implementation.
