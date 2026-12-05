@@ -62,7 +62,48 @@ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
       },
       {
         path: '.Rbuildignore',
-        content: '^LICENSE\\.md$\n',
+        content: '^LICENSE\\.md$\n^\\.github$\n',
+      },
+      {
+        path: 'NEWS.md',
+        content: `# ${projectName} (development version)
+
+* Initial version.
+`,
+      },
+      {
+        path: '.github/workflows/R-CMD-check.yaml',
+        content: `# Runs R CMD check on every push and pull request.
+# See https://github.com/r-lib/actions/tree/v2/examples
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+name: R-CMD-check
+
+permissions: read-all
+
+jobs:
+  R-CMD-check:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_PAT: \${{ secrets.GITHUB_TOKEN }}
+      R_KEEP_PKG_SOURCE: yes
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::rcmdcheck
+          needs: check
+
+      - uses: r-lib/actions/check-r-package@v2
+`,
       },
       {
         path: 'R/hello.R',

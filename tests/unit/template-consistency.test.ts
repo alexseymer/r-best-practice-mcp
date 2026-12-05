@@ -26,6 +26,8 @@ const WORKFLOWS: Workflow[] = [
 const UNAVOIDABLE: Partial<Record<Workflow, string[]>> = {
   renv: ['renv-init'],
   analysis: ['analysis-versioning'],
+  // The template cannot know the repository URL.
+  package: ['pkg-description-urls'],
 };
 
 const R_FILE = /\.(R|r|Rmd|rmd|qmd)$/;
