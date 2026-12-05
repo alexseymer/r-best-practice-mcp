@@ -211,4 +211,22 @@ shinytest2::load_app_support()`,
       'https://rstudio.github.io/shinytest2/reference/load_app_support.html',
     ],
   },
+  {
+    id: 'shinytest-snaps-hygiene',
+    title: 'Commit snapshots, ignore failed candidates',
+    workflow: 'shinytest',
+    category: 'testing',
+    severity: 'recommended',
+    enforcement: 'automated',
+    description: 'Consider committing tests/testthat/_snaps and ignoring *.new.png and *.new.json',
+    details:
+      'shinytest2 compares each run with the accepted snapshots in tests/testthat/_snaps, so CI needs them in the repository. A failed comparison writes a *.new.* candidate next to the snapshot; these are meant to be reviewed and accepted or deleted, not committed. The check applies when tests/testthat/_snaps exists and reports, in this order: _snaps is ignored, a *.new.* file is present, or the root .gitignore does not ignore *.new.png. It is a heuristic about workflow, so the message starts with Consider.',
+    badExample: `# .gitignore
+tests/testthat/_snaps/`,
+    goodExample: `# .gitignore
+*.new.png
+*.new.json`,
+    tags: ['shinytest2', 'git'],
+    references: ['https://rstudio.github.io/shinytest2/articles/shinytest2.html'],
+  },
 ];

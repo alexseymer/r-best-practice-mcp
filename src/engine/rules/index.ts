@@ -6,6 +6,7 @@ import { analysisRules } from './analysis.js';
 import { blogdownRules } from './blogdown.js';
 import { bookdownRules } from './bookdown.js';
 import { documentCheckRules } from './document-checks.js';
+import { hygieneCheckRules } from './hygiene-checks.js';
 import { packageRules } from './package.js';
 import { packageCheckRules } from './package-checks.js';
 import { plumberRules } from './plumber.js';
@@ -34,6 +35,7 @@ export const ALL_RULES: RuleDef[] = [
   ...bookdownRules,
   ...documentCheckRules,
   ...projectCheckRules,
+  ...hygieneCheckRules,
   ...blogdownRules,
   ...shinytestRules,
 ];

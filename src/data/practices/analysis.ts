@@ -125,4 +125,42 @@ data/raw/*.parquet`,
     tags: ['workspace', 'reproducibility'],
     references: ['https://usethis.r-lib.org/reference/use_blank_slate.html', 'https://www.tidyverse.org/blog/2017/12/workflow-vs-script/'],
   },
+  {
+    id: 'analysis-gitignore-session-files',
+    title: 'Ignore R session files',
+    workflow: 'analysis',
+    category: 'structure',
+    severity: 'recommended',
+    enforcement: 'automated',
+    description: 'Consider adding .Rhistory, .RData and .Rproj.user to .gitignore',
+    details:
+      'R and RStudio write .Rhistory, .RData and .Rproj.user into the project folder. They hold local state, are not part of the analysis and make diffs noisy; the community R.gitignore template lists them. The check applies when the project root has a .git folder or a .gitignore, and reports the names the root .gitignore does not ignore (comments, negation, wildcards and a trailing / are understood). A global gitignore or a parent repository is not read, so the message starts with Consider.',
+    badExample: `# .gitignore
+data/raw/`,
+    goodExample: `# .gitignore
+.Rhistory
+.RData
+.Rproj.user/`,
+    tags: ['git', 'reproducibility'],
+    references: ['https://raw.githubusercontent.com/github/gitignore/main/R.gitignore', 'https://usethis.r-lib.org/reference/git_vaccinate.html'],
+  },
+  {
+    id: 'analysis-secrets-files-ignored',
+    title: 'Ignore files that hold credentials',
+    workflow: 'analysis',
+    category: 'security',
+    severity: 'recommended',
+    enforcement: 'automated',
+    description: 'Consider adding .httr-oauth, .Renviron and .Ruserdata to .gitignore',
+    details:
+      '.httr-oauth stores OAuth tokens, .Renviron usually holds API keys and .Ruserdata is per-user state. Committing them publishes credentials. The community R.gitignore template lists all three. The check applies when the project root has a .git folder or a .gitignore, and reports the first of the three that exists and is not ignored by the root .gitignore. Commit a .Renviron.example without values so collaborators know which variables to set.',
+    badExample: `# .Renviron is in the project and in the repository
+API_KEY=abc123`,
+    goodExample: `# .gitignore
+.Renviron
+.httr-oauth
+.Ruserdata`,
+    tags: ['security', 'git'],
+    references: ['https://raw.githubusercontent.com/github/gitignore/main/R.gitignore', 'https://httr.r-lib.org/articles/secrets.html'],
+  },
 ];

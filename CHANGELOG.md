@@ -63,6 +63,10 @@ are removed. The last version with them is tagged `v0.8.5-legacy`.
   `.Rprofile`; negations are honoured), `targets-gitignore-store` (`_targets/` is not ignored), `rscript-no-rm-all`
   (`rm(list = ls())`), `rscript-no-install-packages` (`install.packages()`, `remotes::install_*()` and the like outside
   install/setup scripts) and `analysis-no-saved-workspace` (`.RData`, `.Rhistory` in the project root).
+- Six more practices from the dossier (Tier B): `analysis-gitignore-session-files` and `analysis-secrets-files-ignored`
+  (`.Rhistory`, `.RData`, `.Rproj.user`, `.httr-oauth`, `.Renviron`, `.Ruserdata` in `.gitignore`), `shinytest-snaps-hygiene`
+  (commit `_snaps`, ignore `*.new.*`), `quarto-params-declared` (`params$x` without a `params:` entry, for Quarto and R
+  Markdown), `rscript-no-attach` and `rscript-no-debug-leftovers` (`browser()`, `debug()`, `trace()`).
 - The package template is corrected so that it follows these rules: the maintainer's email is a named `email =` argument (it was
   passed as the family name), `LICENSE` is the short stub with `LICENSE.md` for the full text and an `.Rbuildignore`, the
   year is the current year, and `tests/testthat.R` and `Config/testthat/edition: 3` are added.
