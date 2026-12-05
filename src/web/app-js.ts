@@ -6,7 +6,7 @@
 export const APP_JS = String.raw`(function () {
   'use strict';
 
-  var TABS = ['practices', 'system', 'setup'];
+  var TABS = ['overview', 'practices', 'system', 'setup'];
   var SEVERITY_ORDER = { critical: 0, important: 1, recommended: 2, info: 3 };
   var DEFAULT_PACKAGE = 'github:alexseymer/r-best-practice-mcp';
   var DEFAULT_BIN = 'r-best-practices-mcp';
@@ -45,7 +45,7 @@ export const APP_JS = String.raw`(function () {
 
   function parseHash() {
     var parts = location.hash.replace(/^#/, '').split('/');
-    var tab = TABS.indexOf(parts[0]) >= 0 ? parts[0] : 'practices';
+    var tab = TABS.indexOf(parts[0]) >= 0 ? parts[0] : 'overview';
     return { tab: tab, id: parts[1] ? decodeURIComponent(parts[1]) : '' };
   }
 
@@ -81,7 +81,7 @@ export const APP_JS = String.raw`(function () {
     });
   });
 
-  $('tab-practices').parentNode.addEventListener('keydown', function (event) {
+  $('tab-overview').parentNode.addEventListener('keydown', function (event) {
     var index = TABS.indexOf(parseHash().tab);
     var next = index;
     if (event.key === 'ArrowRight') next = (index + 1) % TABS.length;
@@ -192,9 +192,21 @@ export const APP_JS = String.raw`(function () {
       : shown.length + ' of ' + state.practices.length + ' practices';
   }
 
+  function fillCounts() {
+    var counts = {
+      total: state.practices.length,
+      automated: state.practices.filter(function (p) { return p.enforcement === 'automated'; }).length
+    };
+    Array.prototype.forEach.call(document.querySelectorAll('[data-count]'), function (node) {
+      var value = counts[node.getAttribute('data-count')];
+      if (value) node.textContent = String(value);
+    });
+  }
+
   function loadPractices() {
     return getJson('/api/practices').then(function (data) {
       state.practices = data.practices;
+      fillCounts();
       var workflows = {};
       state.practices.forEach(function (p) { workflows[p.workflow] = true; });
       var select = $('f-workflow');

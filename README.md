@@ -4,7 +4,7 @@ An [MCP](https://modelcontextprotocol.io) server for R projects. Your AI assista
 R best practices, explain each practice, and create a standard project with you, step by step.
 
 It works with Claude Code, Cursor and other MCP clients over stdio, or as a hosted server over HTTP. A small web page
-shows the practices, the system status and the setup for each client. There is no REST API for the tools and no
+shows an overview, the practices, the system status and the setup for each client. There is no REST API for the tools and no
 command-line tool: the server and the assistant are the whole product.
 
 ## What it gives your assistant

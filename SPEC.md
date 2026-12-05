@@ -69,7 +69,7 @@ Four guided prompts. Each tells the assistant which questions to ask and how to 
 | --- | --- |
 | `POST /mcp` | MCP requests. Stateless: every request gets its own short-lived server, and answers are plain JSON. `GET` and `DELETE` return 405. |
 | `GET /health` | `status`, `version`, `mode`, `build` (`commit`, `builtAt`) and `uptimeSeconds`. |
-| `GET /` | The information page with three sections: **Practices** (search and filter the 113 practices, open one for its details, examples and references, deep links such as `/#practices/pkg-readme`), **System** (status, version, build, uptime, counts, limits, tools, endpoints) and **Setup** (copyable configuration for Claude Code, Claude Desktop, Cursor and VS Code, for the hosted server and for a local install). `/dashboard` redirects to `/`. |
+| `GET /` | The landing and information page with four sections: **Overview** (what the server does, how it differs from documentation search and from the R-session MCP servers, an example finding), **Practices** (search and filter the 113 practices, open one for its details, examples and references, deep links such as `/#practices/pkg-readme`), **System** (status, version, build, uptime, counts, limits, tools, endpoints) and **Setup** (copyable configuration for Claude Code, Claude Desktop, Cursor and VS Code, for the hosted server and for a local install). `/dashboard` redirects to `/`. |
 | `GET /api/practices`, `GET /api/system` | Read-only JSON for the page. `/api/system` shows no host details, paths or secrets. |
 | `GET /app.css`, `/app.js`, `/favicon.svg` | The page's assets. Served with gzip and an ETag. |
 
