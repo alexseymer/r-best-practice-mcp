@@ -60,7 +60,7 @@ function matchesLast(rules: IgnoreRule[], path: string, isDir: boolean): boolean
 }
 
 /** True when the path, or a directory above it, is ignored. Git cannot re-include inside an ignored directory. */
-function isIgnored(rules: IgnoreRule[], path: string, isDir = false): boolean {
+export function isIgnored(rules: IgnoreRule[], path: string, isDir = false): boolean {
   const parts = path.split('/');
   for (let i = 1; i < parts.length; i++) {
     if (matchesLast(rules, parts.slice(0, i).join('/'), true)) return true;
@@ -68,7 +68,7 @@ function isIgnored(rules: IgnoreRule[], path: string, isDir = false): boolean {
   return matchesLast(rules, path, isDir);
 }
 
-async function readIgnore(fsys: ProjectFs, dirPath: string): Promise<IgnoreRule[] | null> {
+export async function readIgnore(fsys: ProjectFs, dirPath: string): Promise<IgnoreRule[] | null> {
   const text = await readText(fsys, fsys.join(dirPath, '.gitignore'));
   return text === null ? null : parseGitignore(text);
 }
@@ -116,7 +116,7 @@ const INSTALL_CALL =
 /** Scripts that exist to install things. */
 const INSTALL_SCRIPT = /^(?:install|setup|bootstrap)[\w.-]*\.[Rr]$/i;
 
-async function firstMatch(
+export async function firstMatch(
   fsys: ProjectFs,
   dirPath: string,
   pattern: RegExp,

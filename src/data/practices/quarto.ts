@@ -369,4 +369,33 @@ execute:
       'https://quarto.org/docs/publishing/github-pages.html',
     ],
   },
+  {
+    id: 'quarto-params-declared',
+    title: 'Declare every parameter in the YAML header',
+    workflow: 'quarto',
+    category: 'structure',
+    severity: 'important',
+    enforcement: 'automated',
+    description: 'Every params$name used in a document is declared under params:',
+    details:
+      'A parameterised document reads values from the params object, which exists only for names declared under params: in the YAML header. Using params$x without the declaration makes rendering fail with an error. The check reads each .qmd (Quarto) or .Rmd (R Markdown) file and compares the keys under params: with params$name and params[["name"]] in code chunks and inline `r` code. A document that assigns its own params object or takes one as a function argument is skipped.',
+    badExample: `---
+title: "Report"
+---
+
+\`\`\`{r}
+head(df, params$n)
+\`\`\``,
+    goodExample: `---
+title: "Report"
+params:
+  n: 10
+---
+
+\`\`\`{r}
+head(df, params$n)
+\`\`\``,
+    tags: ['params', 'quarto'],
+    references: ['https://quarto.org/docs/computations/parameters.html', 'https://rmarkdown.rstudio.com/lesson-6.html'],
+  },
 ];

@@ -257,4 +257,40 @@ library(dplyr)`,
     tags: ['dependencies', 'reproducibility'],
     references: ['https://r4ds.hadley.nz/workflow-scripts.html', 'https://rstudio.github.io/renv/articles/renv.html'],
   },
+  {
+    id: 'rscript-no-attach',
+    title: 'Do not use attach()',
+    workflow: 'r-script',
+    category: 'style',
+    severity: 'recommended',
+    enforcement: 'automated',
+    description: 'Consider avoiding attach()',
+    details:
+      'attach() adds the columns of a data frame to the search path. Later code can then silently use or mask objects with the same name, and the result depends on the order of calls. lintr lists attach() among its undesirable functions. The check scans .R files and the code chunks of .Rmd and .qmd files in the project root and one directory level, ignoring comments and strings, for a call to attach(. It is a heuristic, so the message starts with Consider.',
+    badExample: `attach(mtcars)
+plot(mpg ~ wt)`,
+    goodExample: `plot(mpg ~ wt, data = mtcars)`,
+    tags: ['style', 'scoping'],
+    references: ['https://lintr.r-lib.org/reference/default_undesirable_functions.html'],
+  },
+  {
+    id: 'rscript-no-debug-leftovers',
+    title: 'Remove debugging calls before committing',
+    workflow: 'r-script',
+    category: 'style',
+    severity: 'recommended',
+    enforcement: 'automated',
+    description: 'Consider removing browser(), debug(), debugonce() and trace() calls',
+    details:
+      'browser() and the debug functions stop execution and wait for input, so a script or a scheduled job that runs them hangs. lintr lists them among its undesirable functions. The check scans .R files and the code chunks of .Rmd and .qmd files in the project root and one directory level, ignoring comments and strings, for browser(, debug(, debugonce(, undebug(, trace( and untrace( (a call with a package prefix other than base is not counted). It is a heuristic, so the message starts with Consider.',
+    badExample: `clean <- function(df) {
+  browser()
+  df[complete.cases(df), ]
+}`,
+    goodExample: `clean <- function(df) {
+  df[complete.cases(df), ]
+}`,
+    tags: ['debugging', 'style'],
+    references: ['https://lintr.r-lib.org/reference/default_undesirable_functions.html', 'https://adv-r.hadley.nz/debugging.html'],
+  },
 ];
