@@ -1,0 +1,20 @@
+# Hosted MCP server (information page + POST /mcp). See HOSTING.md and SPEC.md §3.4.
+services:
+  - type: web
+    name: r-best-practice-mcp
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    # Dockerfile defaults to stdio MCP; hosted mode must run the HTTP entrypoint.
+    dockerCommand: node dist/http.js
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: "0.0.0.0"
+      - key: TRUST_PROXY
+        value: "1"
