@@ -76,6 +76,8 @@ describe('web page', () => {
       ['/app.css', 'text/css; charset=utf-8'],
       ['/app.js', 'text/javascript; charset=utf-8'],
       ['/favicon.svg', 'image/svg+xml'],
+      ['/fonts/display.woff2', 'font/woff2'],
+      ['/fonts/text.woff2', 'font/woff2'],
     ])('serves %s with the right content type', async (path, type) => {
       const res = await fetch(`${app.url}${path}`);
       expect(res.status).toBe(200);
