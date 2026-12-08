@@ -96,7 +96,58 @@ printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocol
 ```
 
 The architecture, the rules for adding practices and templates, and the product specification are in
-[SPEC.md](SPEC.md) and [CLAUDE.md](CLAUDE.md). Contribution rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
+[SPEC.md](SPEC.md) and [CLAUDE.md](CLAUDE.md).
+
+## Contributing
+
+Contributions are welcome in two forms: **code** (engine, tools, templates, docs) and **best practices**
+(the knowledge base that the server checks and explains). Small pull requests with one concern each are
+easiest to review. Read [CLAUDE.md](CLAUDE.md) before a larger change, and [CONTRIBUTING.md](CONTRIBUTING.md)
+for setup and style notes.
+
+### Code
+
+1. Fork the repository and create a branch from `main`.
+2. Keep the change inside the product scope in [SPEC.md](SPEC.md) (§1 and §7): detect, check, explain and
+   create. The server does not run R, fix projects, or store them.
+3. Add or update tests under `tests/`. Run `npm test`, `npm run lint` and `npx tsc --noEmit` before you open
+   a pull request.
+4. Open a PR with a short summary of *why* the change is needed. CI must be green before merge.
+
+Useful entry points: tools and schemas in `src/tools/`, rules in `src/engine/rules/`, templates in
+`src/engine/templates/`, the hosted page in `src/web/`.
+
+### Best practices
+
+Practices live as plain data in `src/data/practices/<workflow>.ts` (one object per practice). Before you add
+or change one, skim the [R best practices dossier](docs/r-best-practices-dossier.md).
+
+A practice needs at least:
+
+```typescript
+{
+  id: 'pkg-example',                 // unique, lowercase-hyphen
+  title: 'Practice Title',
+  workflow: 'package',               // one of the 12 workflows
+  category: 'documentation',
+  severity: 'important',             // critical | important | recommended | info
+  enforcement: 'guidance',           // use 'automated' only together with a rule of the same id
+  description: 'Short summary.',
+  details: 'Why it matters and, for automated practices, what the check looks at.',
+  badExample: '...',
+  goodExample: '...',
+  references: ['https://r-pkgs.org/'], // at least one verified https URL
+  tags: ['example'],
+}
+```
+
+- New community contributions should use `enforcement: 'guidance'`. An automated check needs a matching
+  `RuleDef` in `src/engine/rules/` and tests in `tests/unit/rules/` — usually a follow-up by a maintainer.
+- `tests/unit/practice-content.test.ts` enforces details, distinct examples and https references.
+- Prefer improving an existing practice over adding a near-duplicate. Keep the id stable once published.
+
+Open a PR that changes only the practice data when you can; mix in rule or template code only when the
+automated check is part of the same change.
 
 ## License
 
