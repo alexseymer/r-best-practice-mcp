@@ -5,6 +5,10 @@
 The server is now an MCP server only. The web interface, the REST API, the command-line tool and the editor add-ins
 are removed. The last version with them is tagged `v0.8.5-legacy`.
 
+### Changed
+- The information page of the hosted server has a new design: a wall of all practices as hexagons, a worked example
+  of a check, and two self-hosted typefaces. The skip link no longer switches to the Overview tab.
+
 ### Changed (breaking)
 - Three tools instead of six: `check_project` (detection and validation in one call), `get_practice` and
   `create_project`. `detect_workflow`, `validate_project`, `validate_file`, `list_practices` and `generate_template` are

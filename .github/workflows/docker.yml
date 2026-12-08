@@ -68,7 +68,7 @@ jobs:
             echo "✗ the hosted server must not offer check_project"
             exit 1
           fi
-          curl -fs http://127.0.0.1:3000/ | grep -q "<title>R Best Practices MCP</title>" || { echo "✗ page is missing"; exit 1; }
+          curl -fs http://127.0.0.1:3000/ | grep -q "<title>R Best Practices MCP" || { echo "✗ page is missing"; exit 1; }
           echo "✓ hosted HTTP mode works"
 
       - name: Stop the HTTP test container

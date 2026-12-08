@@ -43,6 +43,8 @@ export const APP_JS = String.raw`(function () {
 
   /* ---------- tabs and routing ---------- */
 
+  var currentTab = '';
+
   function parseHash() {
     var parts = location.hash.replace(/^#/, '').split('/');
     var tab = TABS.indexOf(parts[0]) >= 0 ? parts[0] : 'overview';
@@ -50,6 +52,8 @@ export const APP_JS = String.raw`(function () {
   }
 
   function showTab(name) {
+    if (currentTab && currentTab !== name) window.scrollTo(0, 0);
+    currentTab = name;
     TABS.forEach(function (tab) {
       var selected = tab === name;
       var button = $('tab-' + tab);
@@ -96,6 +100,171 @@ export const APP_JS = String.raw`(function () {
   });
 
   window.addEventListener('hashchange', applyHash);
+
+  /* The skip link moves the focus; it must not change the tab. */
+  document.querySelector('.skip').addEventListener('click', function (event) {
+    event.preventDefault();
+    $('main').focus();
+  });
+
+  /* ---------- hex wall ---------- */
+
+  var SEVERITIES = ['critical', 'important', 'recommended', 'info'];
+  var wall = { cells: [], cols: 0, active: 0, group: '' };
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function describe(practice) {
+    $('readout-title').textContent = practice.title;
+    $('readout-meta').textContent = practice.workflow + ', ' + practice.severity + ', ' +
+      (practice.enforcement === 'automated' ? 'checked automatically.' : 'guidance only.');
+    var link = $('readout-link');
+    link.hidden = false;
+    link.href = '#practices/' + encodeURIComponent(practice.id);
+  }
+
+  function openPractice(practice) {
+    $('f-query').value = '';
+    $('f-workflow').value = '';
+    $('f-severity').value = '';
+    $('f-enforcement').value = '';
+    location.hash = 'practices/' + encodeURIComponent(practice.id);
+  }
+
+  /* Pointy-topped honeycomb in percentages, so it scales with its box without measuring again. */
+  function layoutWall() {
+    var box = $('wall');
+    var cols = window.innerWidth < 600 ? 11 : 13;
+    if (cols === wall.cols) return;
+    wall.cols = cols;
+    var row = 0;
+    var col = 0;
+    wall.cells.forEach(function (cell) {
+      var length = cols - (row % 2);
+      cell.x = col + (row % 2) / 2;
+      cell.y = row;
+      col += 1;
+      if (col >= length) { col = 0; row += 1; }
+    });
+    var rows = wall.cells.length ? wall.cells[wall.cells.length - 1].y + 1 : 1;
+    var height = 1.1547 * (0.75 * (rows - 1) + 1);
+    box.style.aspectRatio = cols + ' / ' + height;
+    wall.cells.forEach(function (cell) {
+      cell.node.style.left = (cell.x / cols * 100) + '%';
+      cell.node.style.top = (cell.y * 0.75 * 1.1547 / height * 100) + '%';
+      cell.node.style.width = (100 / cols) + '%';
+    });
+  }
+
+  function setActive(index, focus) {
+    if (!wall.cells[index]) return;
+    wall.cells[wall.active].node.tabIndex = -1;
+    wall.cells[wall.active].node.classList.remove('is-active');
+    wall.active = index;
+    var cell = wall.cells[index];
+    cell.node.tabIndex = 0;
+    cell.node.classList.add('is-active');
+    describe(cell.practice);
+    if (focus) cell.node.focus();
+  }
+
+  function highlight(group) {
+    wall.group = wall.group === group ? '' : group;
+    wall.cells.forEach(function (cell) {
+      cell.node.classList.toggle('is-dim', !!wall.group && cell.practice.workflow !== wall.group);
+    });
+    Array.prototype.forEach.call($('groups').children, function (button) {
+      button.setAttribute('aria-pressed', button.getAttribute('data-group') === wall.group ? 'true' : 'false');
+    });
+  }
+
+  function renderWall() {
+    var box = $('wall');
+    clear(box);
+    clear($('groups'));
+    var sorted = state.practices.slice().sort(function (a, b) {
+      if (a.workflow !== b.workflow) return a.workflow < b.workflow ? -1 : 1;
+      return SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity];
+    });
+    wall.cells = sorted.map(function (practice, index) {
+      var node = el('button', {
+        type: 'button', tabindex: index ? '-1' : '0',
+        class: 'hex sev-' + practice.severity + (practice.enforcement === 'automated' ? '' : ' hollow'),
+        'aria-label': practice.title + ' (' + practice.workflow + ', ' + practice.severity + ')'
+      });
+      node.style.animationDelay = (index * 6) + 'ms';
+      var touched = false;
+      node.addEventListener('pointerdown', function (event) { touched = event.pointerType === 'touch'; });
+      node.addEventListener('pointerenter', function () { setActive(index); });
+      node.addEventListener('focus', function () { setActive(index); });
+      node.addEventListener('click', function () {
+        setActive(index);
+        if (!touched) openPractice(practice);
+        touched = false;
+      });
+      box.appendChild(node);
+      return { node: node, practice: practice, x: 0, y: 0 };
+    });
+    wall.cols = 0;
+    wall.active = 0;
+    layoutWall();
+
+    SEVERITIES.forEach(function (severity) {
+      var entry = document.querySelector('.legend .sev-' + severity);
+      entry.hidden = !sorted.some(function (practice) { return practice.severity === severity; });
+    });
+
+    var seen = {};
+    sorted.forEach(function (practice) { seen[practice.workflow] = (seen[practice.workflow] || 0) + 1; });
+    Object.keys(seen).forEach(function (name) {
+      var button = el('button', { type: 'button', class: 'group', 'data-group': name, 'aria-pressed': 'false' },
+        [name, el('span', { text: String(seen[name]) })]);
+      button.addEventListener('click', function () { highlight(name); });
+      $('groups').appendChild(button);
+    });
+  }
+
+  $('wall').addEventListener('keydown', function (event) {
+    var moves = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: wall.cols - 1, ArrowUp: 1 - wall.cols };
+    if (!Object.prototype.hasOwnProperty.call(moves, event.key)) return;
+    event.preventDefault();
+    var next = Math.max(0, Math.min(wall.cells.length - 1, wall.active + moves[event.key]));
+    setActive(next, true);
+  });
+
+  /* Hexagons near the pointer rise a little. */
+  $('wall').addEventListener('pointermove', function (event) {
+    if (reduceMotion.matches || event.pointerType === 'touch') return;
+    var box = $('wall').getBoundingClientRect();
+    var reach = box.width / wall.cols * 2.4;
+    wall.cells.forEach(function (cell) {
+      var node = cell.node;
+      var dx = event.clientX - box.left - node.offsetLeft - node.offsetWidth / 2;
+      var dy = event.clientY - box.top - node.offsetTop - node.offsetHeight / 2;
+      var near = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy) / reach);
+      node.style.setProperty('--near', near.toFixed(2));
+    });
+  });
+  $('wall').addEventListener('pointerleave', function () {
+    wall.cells.forEach(function (cell) { cell.node.style.setProperty('--near', '0'); });
+  });
+  window.addEventListener('resize', layoutWall);
+
+  /* ---------- example check ---------- */
+
+  function showFinding(button) {
+    var lines = button.getAttribute('data-lines').split(',');
+    Array.prototype.forEach.call(document.querySelectorAll('.finding'), function (other) {
+      other.setAttribute('aria-pressed', other === button ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.code li'), function (line) {
+      line.classList.toggle('is-hit', lines.indexOf(line.getAttribute('data-line')) >= 0);
+    });
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.finding'), function (button) {
+    button.addEventListener('click', function () { showFinding(button); });
+    if (button.getAttribute('aria-pressed') === 'true') showFinding(button);
+  });
 
   /* ---------- practices ---------- */
 
@@ -160,12 +329,11 @@ export const APP_JS = String.raw`(function () {
       el('span', { class: 'item-title', text: practice.title }),
       el('span', { class: 'item-meta' }, [
         el('span', { class: 'item-id', text: practice.id }),
-        badge(practice.severity, practice.severity),
-        badge(practice.enforcement === 'automated' ? 'checked automatically' : 'guidance only', practice.enforcement),
-        badge(practice.workflow, 'chip')
+        el('span', { class: 'item-severity', text: practice.severity }),
+        practice.enforcement === 'automated' ? null : badge('guidance only', 'chip')
       ])
     ]);
-    var item = el('li', { class: 'item', id: 'practice-' + practice.id }, [head]);
+    var item = el('li', { class: 'item sev-' + practice.severity + (practice.enforcement === 'automated' ? '' : ' is-guidance'), id: 'practice-' + practice.id }, [head]);
     if (open) item.appendChild(practiceBody(practice));
     head.addEventListener('click', function () {
       if (state.open[practice.id]) delete state.open[practice.id]; else state.open[practice.id] = true;
@@ -186,7 +354,15 @@ export const APP_JS = String.raw`(function () {
       return bySeverity || (a.title < b.title ? -1 : 1);
     });
     clear(list);
-    shown.forEach(function (practice) { list.appendChild(practiceItem(practice)); });
+    var group = '';
+    shown.forEach(function (practice) {
+      if (practice.workflow !== group) {
+        group = practice.workflow;
+        list.appendChild(el('li', { class: 'list-group' }, [el('h3', { text: group })]));
+      }
+      list.appendChild(practiceItem(practice));
+    });
+    if (!shown.length) list.appendChild(el('li', { class: 'notice', text: 'No practice matches. Change the search or set a filter back to All.' }));
     $('count').textContent = shown.length === state.practices.length
       ? state.practices.length + ' practices'
       : shown.length + ' of ' + state.practices.length + ' practices';
@@ -195,7 +371,8 @@ export const APP_JS = String.raw`(function () {
   function fillCounts() {
     var counts = {
       total: state.practices.length,
-      automated: state.practices.filter(function (p) { return p.enforcement === 'automated'; }).length
+      automated: state.practices.filter(function (p) { return p.enforcement === 'automated'; }).length,
+      groups: Object.keys(state.practices.reduce(function (all, p) { all[p.workflow] = true; return all; }, {})).length
     };
     Array.prototype.forEach.call(document.querySelectorAll('[data-count]'), function (node) {
       var value = counts[node.getAttribute('data-count')];
@@ -207,6 +384,7 @@ export const APP_JS = String.raw`(function () {
     return getJson('/api/practices').then(function (data) {
       state.practices = data.practices;
       fillCounts();
+      renderWall();
       var workflows = {};
       state.practices.forEach(function (p) { workflows[p.workflow] = true; });
       var select = $('f-workflow');
@@ -216,6 +394,8 @@ export const APP_JS = String.raw`(function () {
       applyHash();
     }).catch(function (error) {
       $('count').textContent = 'The practices could not be loaded (' + error.message + ').';
+      $('readout-title').textContent = 'The practices could not be loaded.';
+      $('readout-meta').textContent = 'Reload the page to try again.';
     });
   }
 
@@ -262,6 +442,15 @@ export const APP_JS = String.raw`(function () {
     ]);
   }
 
+  function groupBars(groups) {
+    var most = Math.max.apply(null, groups.map(function (g) { return g.count; }));
+    return el('ul', { class: 'bars' }, groups.map(function (g) {
+      var fill = el('i', { 'aria-hidden': 'true' });
+      fill.style.width = (g.count / most * 100) + '%';
+      return el('li', {}, [el('span', { text: g.id }), el('span', { class: 'track' }, [fill]), el('b', { text: String(g.count) })]);
+    }));
+  }
+
   function renderSystem() {
     var s = state.system;
     var up = !!(state.health && state.health.status === 'ok');
@@ -285,9 +474,9 @@ export const APP_JS = String.raw`(function () {
       card('Build', build, built),
       card('Uptime', formatUptime(s.uptimeSeconds), 'Since the last start'),
       card('Practices', String(s.practices.total), s.practices.automated + ' checked automatically, ' + s.practices.guidance + ' guidance only'),
-      card('Project types', String(s.practices.workflows.length), s.practices.workflows.map(function (w) { return w.id; }).join(', ')),
       card('Limits', limits.rateLimitPerMinute ? limits.rateLimitPerMinute + ' / min' : 'No request limit',
         'Requests per client. check_files: ' + limits.maxFiles + ' files, ' + Math.round(limits.maxFileBytes / 1000) + ' kB per file, ' + Math.round(limits.maxTotalBytes / 1000) + ' kB in total'),
+      card('Practice groups', null, null, { wide: true, node: groupBars(s.practices.workflows) }),
       card('Tools', null, null, { wide: true, node: tools }),
       card('Endpoints', null, null, { wide: true, node: el('div', {}, [
         codebox(location.origin + s.endpoints.mcp, 'MCP endpoint'),
@@ -448,6 +637,7 @@ export const APP_JS = String.raw`(function () {
 
   /* ---------- start ---------- */
 
+  $('hero-url').appendChild(codebox(location.origin + '/mcp', 'MCP URL'));
   loadPractices();
 })();
 `;

@@ -12,8 +12,9 @@ import type { BuildInfo, RouteHandler } from '../http-server.js';
 import { INDEX_HTML } from './index-html.js';
 import { APP_CSS } from './app-css.js';
 import { APP_JS } from './app-js.js';
+import { FONT_DISPLAY, FONT_TEXT } from './fonts.js';
 
-const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#0f766e"/><text x="16" y="23" font-family="system-ui,sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#fff">R</text></svg>`;
+const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 1 29 8.5v15L16 31 3 23.5v-15z" fill="#2233c4"/><text x="16" y="23" font-family="system-ui,sans-serif" font-size="19" font-weight="800" text-anchor="middle" fill="#fff">R</text></svg>`;
 
 export interface WebOptions {
   version: string;
@@ -32,8 +33,8 @@ interface Asset {
   etag: string;
 }
 
-function asset(type: string, text: string): Asset {
-  const body = Buffer.from(text, 'utf8');
+function asset(type: string, content: string | Buffer): Asset {
+  const body = typeof content === 'string' ? Buffer.from(content, 'utf8') : content;
   return {
     type,
     body,
@@ -72,6 +73,8 @@ export function createWebRoutes(options: WebOptions): RouteHandler {
     ['/app.css', asset('text/css; charset=utf-8', APP_CSS)],
     ['/app.js', asset('text/javascript; charset=utf-8', APP_JS)],
     ['/favicon.svg', asset('image/svg+xml', FAVICON_SVG)],
+    ['/fonts/display.woff2', asset('font/woff2', FONT_DISPLAY)],
+    ['/fonts/text.woff2', asset('font/woff2', FONT_TEXT)],
     ['/api/practices', asset(json, JSON.stringify({ count: practices.length, practices }))],
   ]);
 
