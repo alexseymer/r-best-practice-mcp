@@ -34,7 +34,7 @@ Checklist for every change:
 | --- | --- |
 | `src/index.ts`, `src/server.ts` | Entry point and MCP server: tools, prompts, resources, elicitation. |
 | `src/tools/schemas.ts` | The three tools: names, descriptions, input schemas. |
-| `src/prompts.ts` | The four guided prompts (German). |
+| `src/prompts.ts` | The four guided prompts. |
 | `src/resources.ts` | Practices as Markdown (`practice://<id>`, `practices://all`). |
 | `src/create-project.ts` | Name rules, questions, call to the template generator. |
 | `src/engine/detector.ts` | Workflow detection with a confidence score. |

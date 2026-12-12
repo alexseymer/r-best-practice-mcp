@@ -169,24 +169,24 @@ describe('MCP surface: tools, prompts, resources', () => {
   });
 
   describe('prompts', () => {
-    it('offers the four guided project prompts in German', () => {
+    it('offers the four guided project prompts in English', () => {
       expect(PROMPTS.map((p) => p.name).sort()).toEqual([
-        'neue-datenanalyse',
-        'neue-shiny-app',
-        'neues-quarto-projekt',
-        'neues-r-paket',
+        'new-data-analysis',
+        'new-quarto-project',
+        'new-r-package',
+        'new-shiny-app',
       ]);
     });
 
     it('tells the assistant to call create_project with the matching type', () => {
-      const prompt = getPrompt('neues-r-paket');
+      const prompt = getPrompt('new-r-package');
       const text = (prompt!.messages[0].content as { text: string }).text;
       expect(text).toContain('type="package"');
       expect(text).toContain('create_project');
     });
 
     it('lets the quarto prompt create an R Markdown project', () => {
-      const prompt = getPrompt('neues-quarto-projekt', { format: 'rmarkdown' });
+      const prompt = getPrompt('new-quarto-project', { format: 'rmarkdown' });
       const text = (prompt!.messages[0].content as { text: string }).text;
       expect(text).toContain('type="rmarkdown"');
     });

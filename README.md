@@ -14,10 +14,10 @@ command-line tool: the server and the assistant are the whole product.
 | Tool | `check_project` | Detects the project type (or uses the one you give) and returns the findings, with severity and suggestions. |
 | Tool | `get_practice` | Explains one practice: why it matters, what is checked, good and bad examples, references. |
 | Tool | `create_project` | Returns the files of a standard project. The assistant writes them into your folder. |
-| Prompt | `neues-r-paket` | Guides you through a new R package. |
-| Prompt | `neue-shiny-app` | Guides you through a new Shiny app. |
-| Prompt | `neues-quarto-projekt` | Guides you through a Quarto or R Markdown project (`format` argument: `quarto` or `rmarkdown`). |
-| Prompt | `neue-datenanalyse` | Guides you through a data analysis project with `renv`. |
+| Prompt | `new-r-package` | Guides you through a new R package. |
+| Prompt | `new-shiny-app` | Guides you through a new Shiny app. |
+| Prompt | `new-quarto-project` | Guides you through a Quarto or R Markdown project (`format` argument: `quarto` or `rmarkdown`). |
+| Prompt | `new-data-analysis` | Guides you through a data analysis project with `renv`. |
 | Resource | `practice://<id>` | One practice as Markdown. |
 | Resource | `practices://all` | An index of all practices, grouped by project type. |
 
@@ -72,7 +72,7 @@ client). Clients then connect with a URL instead of starting the server themselv
 
 - Ask "check this project" with the absolute path of the project folder. The assistant calls `check_project`.
 - Ask "explain `pkg-readme`". The assistant calls `get_practice`, or reads `practice://pkg-readme`.
-- Run a prompt, for example `/mcp__r-practices__neues-r-paket` in Claude Code. The assistant asks for the project
+- Run a prompt, for example `/mcp__r-practices__new-r-package` in Claude Code. The assistant asks for the project
   name, the author and an optional e-mail address, then writes the files into the folder you name.
 
 The server never writes files itself. `create_project` only returns the file list, and the prompts tell the assistant to ask before it replaces an existing file.

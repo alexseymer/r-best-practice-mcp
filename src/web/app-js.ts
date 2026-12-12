@@ -566,7 +566,7 @@ export const APP_JS = String.raw`(function () {
       kids.push.apply(kids, step('Or share it with a project', 'Put this in .mcp.json at the project root. Claude Code asks you to approve it the first time.'));
       kids.push(codebox(json({ mcpServers: { 'r-practices': { command: 'npm', args: localArgs(info) } } }), '.mcp.json'));
     }
-    kids.push.apply(kids, step('Use it', 'Type / in Claude Code to find the guided prompts, for example /mcp__r-practices__neues-r-paket. Ask Claude to check a project or to explain a practice.'));
+    kids.push.apply(kids, step('Use it', 'Type / in Claude Code to find the guided prompts, for example /mcp__r-practices__new-r-package. Ask Claude to check a project or to explain a practice.'));
     kids.push(docsLink('https://code.claude.com/docs/en/mcp', 'Claude Code: MCP documentation'));
     return clientCard('Claude Code', kids);
   }
