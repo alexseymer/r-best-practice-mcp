@@ -23,6 +23,18 @@ command-line tool: the server and the assistant are the whole product.
 
 The knowledge base holds 113 practices for 12 project types. 102 are checked automatically, 11 are guidance only.
 
+## Live
+
+The server is hosted at **[r-best-practice-mcp.onrender.com](https://r-best-practice-mcp.onrender.com)**. The page shows the
+practices, the system status and the setup for each client. Connect your client to the MCP endpoint:
+
+```bash
+claude mcp add --transport http r-practices https://r-best-practice-mcp.onrender.com/mcp
+```
+
+The hosted server has `check_files` (files sent as text) instead of `check_project`, and it keeps no data. On a free Render
+plan the first request after a quiet period can take about a minute.
+
 ## Install
 
 The server is not published to npm or Docker Hub yet. Install it straight from GitHub.
