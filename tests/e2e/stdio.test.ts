@@ -146,10 +146,10 @@ describe('stdio server (end to end)', () => {
     it('lists the four guided prompts', async () => {
       const res = await client.request('prompts/list');
       expect(res.result.prompts.map((p: Json) => p.name).sort()).toEqual([
-        'neue-datenanalyse',
-        'neue-shiny-app',
-        'neues-quarto-projekt',
-        'neues-r-paket',
+        'new-data-analysis',
+        'new-quarto-project',
+        'new-r-package',
+        'new-shiny-app',
       ]);
     });
 
@@ -233,13 +233,13 @@ describe('stdio server (end to end)', () => {
 
   describe('prompts', () => {
     it('returns the package prompt with the matching project type', async () => {
-      const res = await client.request('prompts/get', { name: 'neues-r-paket' });
+      const res = await client.request('prompts/get', { name: 'new-r-package' });
       expect(res.result.messages[0].content.text).toContain('type="package"');
     });
 
     it('honours the format argument of the Quarto prompt', async () => {
       const res = await client.request('prompts/get', {
-        name: 'neues-quarto-projekt',
+        name: 'new-quarto-project',
         arguments: { format: 'rmarkdown' },
       });
       expect(res.result.messages[0].content.text).toContain('type="rmarkdown"');

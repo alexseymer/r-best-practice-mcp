@@ -49,10 +49,10 @@ Four guided prompts. Each tells the assistant which questions to ask and how to 
 
 | Prompt | Project type | Argument |
 | --- | --- | --- |
-| `neues-r-paket` | `package` | none |
-| `neue-shiny-app` | `shiny` | none |
-| `neues-quarto-projekt` | `quarto` (or `rmarkdown`) | `format`: `quarto` or `rmarkdown` |
-| `neue-datenanalyse` | `analysis` | none |
+| `new-r-package` | `package` | none |
+| `new-shiny-app` | `shiny` | none |
+| `new-quarto-project` | `quarto` (or `rmarkdown`) | `format`: `quarto` or `rmarkdown` |
+| `new-data-analysis` | `analysis` | none |
 
 ### 3.3 Resources
 

@@ -15,35 +15,35 @@ interface GuidedPrompt {
 
 const GUIDED_PROMPTS: GuidedPrompt[] = [
   {
-    name: 'neues-r-paket',
-    description: 'Neues R-Paket mit Standardstruktur anlegen (DESCRIPTION, tests, Dokumentation)',
+    name: 'new-r-package',
+    description: 'Create a new R package with the standard structure (DESCRIPTION, tests, documentation)',
     type: 'package',
-    label: 'R-Paket',
+    label: 'R package',
   },
   {
-    name: 'neue-shiny-app',
-    description: 'Neue Shiny-App mit modularer Struktur anlegen',
+    name: 'new-shiny-app',
+    description: 'Create a new Shiny app with a modular structure',
     type: 'shiny',
-    label: 'Shiny-App',
+    label: 'Shiny app',
   },
   {
-    name: 'neues-quarto-projekt',
-    description: 'Neues Quarto- oder R-Markdown-Dokumentprojekt anlegen',
+    name: 'new-quarto-project',
+    description: 'Create a new Quarto or R Markdown document project',
     type: 'quarto',
-    label: 'Quarto- oder R-Markdown-Projekt',
+    label: 'Quarto or R Markdown project',
     arguments: [
       {
         name: 'format',
-        description: 'quarto (Standard) oder rmarkdown',
+        description: 'quarto (default) or rmarkdown',
         required: false,
       },
     ],
   },
   {
-    name: 'neue-datenanalyse',
-    description: 'Neues Datenanalyse-Projekt mit Ordnerstruktur und renv anlegen',
+    name: 'new-data-analysis',
+    description: 'Create a new data analysis project with a folder structure and renv',
     type: 'analysis',
-    label: 'Datenanalyse-Projekt',
+    label: 'data analysis project',
   },
 ];
 
@@ -57,18 +57,18 @@ export function getPrompt(name: string, args: Record<string, string> = {}): GetP
   const guided = GUIDED_PROMPTS.find((p) => p.name === name);
   if (!guided) return undefined;
 
-  const type = guided.name === 'neues-quarto-projekt' && args.format === 'rmarkdown' ? 'rmarkdown' : guided.type;
+  const type = guided.name === 'new-quarto-project' && args.format === 'rmarkdown' ? 'rmarkdown' : guided.type;
 
   const text = [
-    `Lege ein neues ${guided.label} an.`,
+    `Create a new ${guided.label}.`,
     '',
-    '1. Frage den Nutzer nach dem Projektnamen. Bei einem Paket sind Buchstaben, Ziffern und Punkte erlaubt, und der Name beginnt mit einem Buchstaben.',
-    '2. Frage nach dem Autorennamen und optional nach der E-Mail-Adresse.',
-    `3. Rufe das Tool create_project mit type="${type}" und den Antworten auf.`,
-    '4. Liefert die Antwort den Code NEEDS_INPUT, stelle die genannten Fragen und rufe das Tool danach erneut auf.',
-    '5. Schreibe jede zurückgegebene Datei relativ zum Zielordner. Frage nach dem Zielordner, wenn er nicht klar ist. Lege nur die gelieferten Dateien an.',
-    '6. Überschreibe keine bestehenden Dateien ohne Rückfrage an den Nutzer.',
-    '7. Fasse am Ende zusammen, was angelegt wurde, und nenne den nächsten Schritt.',
+    '1. Ask the user for the project name. For a package, letters, digits and dots are allowed, and the name starts with a letter.',
+    '2. Ask for the author name and, optionally, the e-mail address.',
+    `3. Call the create_project tool with type="${type}" and the answers.`,
+    '4. If the response has the code NEEDS_INPUT, ask the questions it names and call the tool again.',
+    '5. Write each returned file relative to the target folder. Ask for the target folder if it is not clear. Create only the files that were returned.',
+    '6. Do not overwrite existing files without asking the user first.',
+    '7. At the end, summarize what was created and name the next step.',
   ].join('\n');
 
   return {

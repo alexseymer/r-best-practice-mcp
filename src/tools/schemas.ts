@@ -107,7 +107,7 @@ const CREATE_PROJECT: Tool = {
   description:
     'Create the file list for a standard R project. Returns the files and folders; the client writes them ' +
     'into the target folder. If projectName is missing, the response lists the questions to ask the user ' +
-    'first. Use the matching prompt (for example neues-r-paket) to guide the user through the questions.',
+    'first. Use the matching prompt (for example new-r-package) to guide the user through the questions.',
   inputSchema: {
     type: 'object',
     properties: {

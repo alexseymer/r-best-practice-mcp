@@ -5,6 +5,11 @@
 The server is now an MCP server only. The web interface, the REST API, the command-line tool and the editor add-ins
 are removed. The last version with them is tagged `v0.8.5-legacy`.
 
+### Changed (breaking)
+- The four guided prompts now have English names, descriptions and instructions: `new-r-package`, `new-shiny-app`,
+  `new-quarto-project` (with the `format` argument) and `new-data-analysis`. They were `neues-r-paket`, `neue-shiny-app`,
+  `neues-quarto-projekt` and `neue-datenanalyse`.
+
 ### Changed
 - The information page of the hosted server has a new design: a wall of all practices as hexagons, a worked example
   of a check, and two self-hosted typefaces. The skip link no longer switches to the Overview tab.
