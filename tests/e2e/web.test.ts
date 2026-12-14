@@ -15,13 +15,14 @@ const ALL_PRACTICES = kb.listPractices({}).practices;
 const TOTAL = ALL_PRACTICES.length;
 const AUTOMATED = ALL_PRACTICES.filter((p) => p.enforcement === 'automated').length;
 
-async function start() {
+async function start(publicUrl?: string) {
   const options = {
     version: '9.9.9',
     build: { commit: 'abc1234def', builtAt: '2026-11-23T10:00:00Z' },
     rateLimitPerMinute: 60,
     maxBodyBytes: 2_000_000,
     localPackage: 'github:example/pkg',
+    publicUrl,
   };
   const server = createHttpServer({ ...options, routes: [createWebRoutes(options)] });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -76,6 +77,7 @@ describe('web page', () => {
       ['/app.css', 'text/css; charset=utf-8'],
       ['/app.js', 'text/javascript; charset=utf-8'],
       ['/favicon.svg', 'image/svg+xml'],
+      ['/og.png', 'image/png'],
       ['/fonts/display.woff2', 'font/woff2'],
       ['/fonts/text.woff2', 'font/woff2'],
     ])('serves %s with the right content type', async (path, type) => {
@@ -223,5 +225,51 @@ describe('web page', () => {
         expect(source).not.toMatch(/@import|url\(\s*["']?https?:/i);
       }
     });
+  });
+});
+
+describe('link preview', () => {
+  async function page(publicUrl?: string): Promise<string> {
+    const app = await start(publicUrl);
+    try {
+      return await (await fetch(`${app.url}/`)).text();
+    } finally {
+      await app.close();
+    }
+  }
+
+  it('serves a 1200 x 630 PNG as the preview image', async () => {
+    const app = await start();
+    try {
+      const bytes = Buffer.from(await (await fetch(`${app.url}/og.png`)).arrayBuffer());
+      expect(bytes.subarray(1, 4).toString()).toBe('PNG');
+      expect(bytes.readUInt32BE(16)).toBe(1200);
+      expect(bytes.readUInt32BE(20)).toBe(630);
+      expect(bytes.length).toBeLessThan(300_000);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('has title and description for sharing, and no image address while the public address is unknown', async () => {
+    const html = await page();
+    expect(html).toContain('<meta property="og:title" content="R Best Practices MCP');
+    expect(html).toContain('<meta property="og:description"');
+    expect(html).toContain('<meta name="twitter:card" content="summary">');
+    expect(html).not.toContain('og:image');
+    expect(html).not.toContain('<!--social-->');
+  });
+
+  it('points to an absolute image and page address once the public address is known', async () => {
+    const html = await page('https://mcp.example.org');
+    expect(html).toContain('<meta property="og:image" content="https://mcp.example.org/og.png">');
+    expect(html).toContain('<meta property="og:url" content="https://mcp.example.org/">');
+    expect(html).toContain('<meta name="twitter:card" content="summary_large_image">');
+    expect(html).toContain('<meta property="og:image:width" content="1200">');
+  });
+
+  it('escapes the public address inside the attributes', async () => {
+    const html = await page('https://mcp.example.org/"><script>x</script>');
+    expect(html).not.toContain('"><script>');
   });
 });

@@ -29,6 +29,8 @@ services:
       TRUST_PROXY: ${TRUST_PROXY:-1}
       # Extra browser origins allowed to call /mcp, comma separated (the server's own origin is always allowed)
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
+      # Public address (https://mcp.example.org) for the image and address in link previews
+      PUBLIC_URL: ${PUBLIC_URL:-}
       # npm install spec shown on the Setup tab for running the server locally
       LOCAL_PACKAGE: ${LOCAL_PACKAGE:-github:alexseymer/r-best-practice-mcp}
     restart: unless-stopped

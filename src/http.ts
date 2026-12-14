@@ -23,6 +23,7 @@ const server = createHttpServer({
       rateLimitPerMinute: config.rateLimitPerMinute,
       maxBodyBytes,
       localPackage: config.localPackage,
+      publicUrl: config.publicUrl,
     }),
   ],
 });

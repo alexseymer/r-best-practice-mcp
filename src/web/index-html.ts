@@ -1,3 +1,41 @@
+const TITLE = 'R Best Practices MCP: check R projects against best practices';
+const DESCRIPTION =
+  'A free MCP server that lets your AI assistant check R projects (analysis, package, Shiny, Quarto) against sourced best practices, explain each one and create a standard project. No R needed on the server.';
+
+function escapeAttribute(value: string): string {
+  return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+}
+
+/**
+ * Tags for link previews (Open Graph for Teams, WhatsApp, Slack, LinkedIn; Twitter card). The image and the address
+ * must be absolute, so they appear only when the public address of the server is known.
+ */
+export function socialTags(publicUrl?: string): string {
+  const tags: Array<[string, string, string]> = [
+    ['property', 'og:type', 'website'],
+    ['property', 'og:site_name', 'R Best Practices MCP'],
+    ['property', 'og:title', TITLE],
+    ['property', 'og:description', DESCRIPTION],
+  ];
+  if (publicUrl) {
+    tags.push(
+      ['property', 'og:url', publicUrl + '/'],
+      ['property', 'og:image', publicUrl + '/og.png'],
+      ['property', 'og:image:type', 'image/png'],
+      ['property', 'og:image:width', '1200'],
+      ['property', 'og:image:height', '630'],
+      ['property', 'og:image:alt', 'Code that runs is only the start: a wall of hexagons, one for each R best practice.'],
+      ['name', 'twitter:card', 'summary_large_image'],
+      ['name', 'twitter:title', TITLE],
+      ['name', 'twitter:description', DESCRIPTION],
+      ['name', 'twitter:image', publicUrl + '/og.png'],
+    );
+  } else {
+    tags.push(['name', 'twitter:card', 'summary']);
+  }
+  return tags.map(([key, name, value]) => `<meta ${key}="${name}" content="${escapeAttribute(value)}">`).join('\n');
+}
+
 /** The page shell. Scripts and styles are separate files, so the Content-Security-Policy can stay at 'self'. */
 export const INDEX_HTML = String.raw`<!doctype html>
 <html lang="en">
@@ -7,6 +45,8 @@ export const INDEX_HTML = String.raw`<!doctype html>
 <title>R Best Practices MCP: check R projects against best practices</title>
 <meta name="description" content="A free MCP server that lets your AI assistant check R projects (analysis, package, Shiny, Quarto) against sourced best practices, explain each one and create a standard project. No R needed on the server.">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#2233c4">
+<!--social-->
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/app.css">

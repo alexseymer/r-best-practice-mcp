@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- Source of the social preview image (src/web/og-image.ts, 1200x630). Open it with the fonts of a running server:
+     node dist/http.js, then replace FONT_BASE if the port differs, and take a 1200x630 screenshot. -->
+<meta charset="utf-8">
+<style>
+@font-face { font-family: Display; src: url(FONT_BASE/fonts/display.woff2) format("woff2"); font-weight: 100 900; font-stretch: 50% 150%; }
+@font-face { font-family: Text; src: url(FONT_BASE/fonts/text.woff2) format("woff2"); font-weight: 400 800; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1200px; height: 630px; overflow: hidden; }
+body { position: relative; background: #2233c4; color: #fff; font-family: Text, sans-serif; }
+.hex { position: absolute; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.brand { position: absolute; left: 64px; top: 56px; display: flex; align-items: center; gap: 14px; font: 700 28px Text; }
+.brand i { display: grid; place-items: center; width: 40px; height: 46px; background: #fff; color: #2233c4; font: 900 24px Display; font-style: normal; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+h1 { position: absolute; left: 64px; top: 140px; width: 540px; font: 900 62px/1.06 Display; font-stretch: 112%; }
+p { position: absolute; left: 64px; top: 376px; width: 520px; font: 500 26px/1.35 Text; color: #dfe3ff; }
+.url { position: absolute; left: 64px; bottom: 52px; font: 700 26px Text; color: #f5c710; }
+</style>
+<div class="brand"><i>R</i>Best Practices MCP</div>
+<h1>Code that runs is only the start.</h1>
+<p>A free MCP server that checks R projects against 113 sourced best practices.</p>
+<div class="url">r-best-practice-mcp.onrender.com</div>
+<script>
+var DATA = [["important",true],["recommended",true],["recommended",true],["recommended",true],["recommended",true],["recommended",true],["critical",true],["important",true],["important",true],["recommended",true],["recommended",true],["important",true],["important",true],["important",true],["recommended",true],["recommended",true],["recommended",true],["recommended",true],["recommended",true],["critical",true],["critical",true],["important",true],["important",true],["important",true],["important",false],["important",true],["important",true],["important",true],["important",true],["important",true],["important",true],["important",true],["important",true],["recommended",true],["recommended",true],["recommended",false],["recommended",true],["recommended",true],["recommended",true],["recommended",true],["recommended",true],["recommended",true],["recommended",true],["recommended",true],["recommended",true],["recommended",true],["recommended",true],["recommended",true],["recommended",true],["recommended",false],["recommended",true],["recommended",true],["recommended",true],["important",true],["important",true],["important",true],["important",true],["important",true],["recommended",true],["recommended",true],["recommended",true],["recommended",true],["recommended",true],["recommended",true],["recommended",true],["recommended",true],["recommended",true],["recommended",true],["recommended",true],["recommended",true],["recommended",true],["recommended",true],["recommended",true],["recommended",true],["recommended",true],["recommended",true],["recommended",true],["important",true],["important",true],["important",false],["important",false],["important",true],["important",true],["recommended",true],["recommended",true],["recommended",true],["recommended",false],["important",false],["important",true],["recommended",true],["recommended",false],["recommended",true],["recommended",true],["recommended",false],["recommended",true],["recommended",true],["recommended",true],["recommended",true],["recommended",true],["recommended",true],["important",true],["important",true],["recommended",true],["recommended",true],["recommended",true],["recommended",true],["recommended",true],["recommended",true],["important",false],["recommended",true],["recommended",true],["recommended",false],["recommended",true]];
+var COLORS = { critical: '#ff7189', important: '#f5c710', recommended: '#28e2e5', info: '#9e9e9e' };
+var cols = 11, w = 50, h = w * 1.1547, x0 = 640, y0 = 62, row = 0, col = 0;
+DATA.forEach(function (d) {
+  var len = cols - (row % 2);
+  var x = x0 + (col + (row % 2) / 2) * w, y = y0 + row * h * 0.75;
+  var node = document.createElement('div'); node.className = 'hex';
+  node.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px;background:' + COLORS[d[0]] + ';transform:scale(.88)';
+  document.body.appendChild(node);
+  if (!d[1]) { var hole = document.createElement('div'); hole.className = 'hex'; hole.style.cssText = 'left:' + (x + w * .27) + 'px;top:' + (y + h * .27) + 'px;width:' + w * .46 + 'px;height:' + h * .46 + 'px;background:#2233c4'; document.body.appendChild(hole); }
+  col += 1; if (col >= len) { col = 0; row += 1; }
+});
+</script>

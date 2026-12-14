@@ -9,10 +9,11 @@ import { kb } from '../data/knowledge-base.js';
 import { toolsFor } from '../tools/schemas.js';
 import { FILE_LIMITS } from '../check-files.js';
 import type { BuildInfo, RouteHandler } from '../http-server.js';
-import { INDEX_HTML } from './index-html.js';
+import { INDEX_HTML, socialTags } from './index-html.js';
 import { APP_CSS } from './app-css.js';
 import { APP_JS } from './app-js.js';
 import { FONT_DISPLAY, FONT_TEXT } from './fonts.js';
+import { OG_IMAGE } from './og-image.js';
 
 const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 1 29 8.5v15L16 31 3 23.5v-15z" fill="#2233c4"/><text x="16" y="23" font-family="system-ui,sans-serif" font-size="19" font-weight="800" text-anchor="middle" fill="#fff">R</text></svg>`;
 
@@ -23,6 +24,8 @@ export interface WebOptions {
   maxBodyBytes: number;
   /** npm install spec for the local setup instructions. */
   localPackage: string;
+  /** Public address of the server, for the absolute URLs of link previews. */
+  publicUrl?: string;
   startedAt?: number;
 }
 
@@ -69,10 +72,11 @@ export function createWebRoutes(options: WebOptions): RouteHandler {
 
   const practices = kb.listPractices({}).practices;
   const staticAssets = new Map<string, Asset>([
-    ['/', asset(html, INDEX_HTML)],
+    ['/', asset(html, INDEX_HTML.replace('<!--social-->', socialTags(options.publicUrl)))],
     ['/app.css', asset('text/css; charset=utf-8', APP_CSS)],
     ['/app.js', asset('text/javascript; charset=utf-8', APP_JS)],
     ['/favicon.svg', asset('image/svg+xml', FAVICON_SVG)],
+    ['/og.png', asset('image/png', OG_IMAGE)],
     ['/fonts/display.woff2', asset('font/woff2', FONT_DISPLAY)],
     ['/fonts/text.woff2', asset('font/woff2', FONT_TEXT)],
     ['/api/practices', asset(json, JSON.stringify({ count: practices.length, practices }))],

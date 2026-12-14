@@ -71,7 +71,7 @@ Four guided prompts. Each tells the assistant which questions to ask and how to 
 | `GET /health` | `status`, `version`, `mode`, `build` (`commit`, `builtAt`) and `uptimeSeconds`. |
 | `GET /` | The landing and information page with four sections: **Overview** (what the server does, how it differs from documentation search and from the R-session MCP servers, an example finding), **Practices** (search and filter the 113 practices, open one for its details, examples and references, deep links such as `/#practices/pkg-readme`), **System** (status, version, build, uptime, counts, limits, tools, endpoints) and **Setup** (copyable configuration for Claude Code, Claude Desktop, Cursor and VS Code, for the hosted server and for a local install). `/dashboard` redirects to `/`. |
 | `GET /api/practices`, `GET /api/system` | Read-only JSON for the page. `/api/system` shows no host details, paths or secrets. |
-| `GET /app.css`, `/app.js`, `/favicon.svg` | The page's assets. Served with gzip and an ETag. |
+| `GET /app.css`, `/app.js`, `/favicon.svg`, `/og.png` | The page's assets. Served with gzip and an ETag. `/og.png` (1200 x 630) is the image of link previews; the page has Open Graph and Twitter card tags for it when `PUBLIC_URL` (or `RENDER_EXTERNAL_URL`) is set. |
 
 The page needs no external files: scripts, styles and the icon come from the server itself, so the
 Content-Security-Policy stays at `'self'`. It sets text only (never HTML from data) and has no write actions.
@@ -100,7 +100,7 @@ Protection for a free public server:
 | Headers | `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and a Content-Security-Policy. |
 
 Settings come from environment variables: `PORT` (3000), `HOST` (0.0.0.0), `RATE_LIMIT_PER_MINUTE`, `TRUST_PROXY`,
-`ALLOWED_ORIGINS` (comma separated), and `GIT_SHA` and `BUILD_TIME` for the build information in `/health`.
+`ALLOWED_ORIGINS` (comma separated), `PUBLIC_URL` (for link previews), and `GIT_SHA` and `BUILD_TIME` for the build information in `/health`.
 
 ## 4. Functional requirements
 
