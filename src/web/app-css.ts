@@ -236,8 +236,11 @@ input[type="search"] { width: 100%; }
 
 pre { margin: 0; padding: 14px 18px; background: var(--code-bg); border: 1px solid var(--line); border-radius: 12px; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; }
 .codebox { position: relative; margin: 8px 0 16px; }
-.codebox .copy { position: absolute; top: 6px; right: 8px; min-height: 36px; padding: 4px 14px; font-size: 0.8125rem; }
-.codebox pre { padding-right: 110px; min-height: 50px; }
+/* The button is 36px high and sits 8px from the top and the right edge. The first line of code gets the same 36px row,
+   so the button and a one-line command share one centre whatever the font size of the box is. */
+.codebox .copy { position: absolute; top: 8px; right: 8px; min-height: 36px; padding: 4px 14px; font-size: 0.8125rem; }
+.codebox pre { padding: 7px 110px 7px 18px; }
+.codebox code { display: flex; align-items: center; min-height: 36px; }
 
 .bar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 16px; }
 .segmented { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 999px; background: var(--surface); }
@@ -312,7 +315,8 @@ pre { margin: 0; padding: 14px 18px; background: var(--code-bg); border: 1px sol
   .item-head { padding-left: 48px; padding-right: 40px; }
   .item-head::before { left: 16px; width: 20px; height: 23px; }
   .item-body { padding-left: 16px; padding-right: 16px; }
-  .codebox pre { padding-right: 18px; padding-bottom: 52px; }
+  .codebox pre { padding: 14px 18px 52px; }
+  .codebox code { display: inline; min-height: 0; }
   .codebox .copy { top: auto; bottom: 8px; }
 }
 
