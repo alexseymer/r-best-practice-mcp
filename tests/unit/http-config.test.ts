@@ -41,4 +41,23 @@ describe('readHttpConfig', () => {
     expect(config.rateLimitPerMinute).toBe(60);
     expect(config.trustProxyHops).toBe(0);
   });
+
+  describe('publicUrl', () => {
+    it('reads PUBLIC_URL and drops the trailing slash', () => {
+      expect(readHttpConfig({ PUBLIC_URL: 'https://mcp.example.org/' }).publicUrl).toBe('https://mcp.example.org');
+    });
+
+    it('falls back to RENDER_EXTERNAL_URL, which Render sets by itself', () => {
+      expect(readHttpConfig({ RENDER_EXTERNAL_URL: 'https://x.onrender.com' }).publicUrl).toBe('https://x.onrender.com');
+    });
+
+    it('prefers PUBLIC_URL over RENDER_EXTERNAL_URL', () => {
+      const config = readHttpConfig({ PUBLIC_URL: 'https://a.example', RENDER_EXTERNAL_URL: 'https://b.example' });
+      expect(config.publicUrl).toBe('https://a.example');
+    });
+
+    it.each(['', 'not a url', 'javascript:alert(1)', 'ftp://host.example'])('ignores the invalid value "%s"', (value) => {
+      expect(readHttpConfig({ PUBLIC_URL: value }).publicUrl).toBeUndefined();
+    });
+  });
 });

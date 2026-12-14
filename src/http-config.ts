@@ -10,6 +10,8 @@ export interface HttpConfig {
   allowedOrigins: string[];
   /** npm install spec shown on the setup page for running the server locally. */
   localPackage: string;
+  /** Public address of the server, without a trailing slash. Link previews need it for absolute URLs. Empty = unknown. */
+  publicUrl?: string;
   build: { commit?: string; builtAt?: string };
 }
 
@@ -17,6 +19,18 @@ function integer(value: string | undefined, fallback: number, min = 0): number {
   if (value === undefined || value.trim() === '') return fallback;
   const parsed = Number(value);
   return Number.isInteger(parsed) && parsed >= min ? parsed : fallback;
+}
+
+/** Accepts an http(s) address and returns its origin and path without a trailing slash; anything else gives undefined. */
+function publicUrl(value: string | undefined): string | undefined {
+  if (!value || value.trim() === '') return undefined;
+  try {
+    const url = new URL(value.trim());
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return undefined;
+    return (url.origin + url.pathname).replace(/\/+$/, '');
+  } catch {
+    return undefined;
+  }
 }
 
 export function readHttpConfig(env: NodeJS.ProcessEnv = process.env): HttpConfig {
@@ -30,6 +44,8 @@ export function readHttpConfig(env: NodeJS.ProcessEnv = process.env): HttpConfig
       .map((origin) => origin.trim())
       .filter(Boolean),
     localPackage: env.LOCAL_PACKAGE?.trim() || 'github:alexseymer/r-best-practice-mcp',
+    // Render sets RENDER_EXTERNAL_URL on its own, so the hosted instance needs no setting.
+    publicUrl: publicUrl(env.PUBLIC_URL) ?? publicUrl(env.RENDER_EXTERNAL_URL),
     build: {
       commit: env.GIT_SHA?.trim() || undefined,
       builtAt: env.BUILD_TIME?.trim() || undefined,

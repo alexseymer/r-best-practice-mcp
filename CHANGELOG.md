@@ -5,6 +5,11 @@
 The server is now an MCP server only. The web interface, the REST API, the command-line tool and the editor add-ins
 are removed. The last version with them is tagged `v0.8.5-legacy`.
 
+### Added
+- Link previews: Open Graph and Twitter card tags and a 1200 x 630 preview image (`/og.png`), so a shared link looks right
+  in Teams, WhatsApp, Slack and LinkedIn. The absolute addresses come from `PUBLIC_URL`, or on Render from
+  `RENDER_EXTERNAL_URL`.
+
 ### Changed (breaking)
 - The four guided prompts now have English names, descriptions and instructions: `new-r-package`, `new-shiny-app`,
   `new-quarto-project` (with the `format` argument) and `new-data-analysis`. They were `neues-r-paket`, `neue-shiny-app`,
