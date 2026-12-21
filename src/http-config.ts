@@ -12,6 +12,8 @@ export interface HttpConfig {
   localPackage: string;
   /** Public address of the server, without a trailing slash. Link previews need it for absolute URLs. Empty = unknown. */
   publicUrl?: string;
+  /** PostHog analytics on the information page. Off when there is no project key. */
+  analytics?: { key: string; host: string };
   build: { commit?: string; builtAt?: string };
 }
 
@@ -46,6 +48,9 @@ export function readHttpConfig(env: NodeJS.ProcessEnv = process.env): HttpConfig
     localPackage: env.LOCAL_PACKAGE?.trim() || 'github:alexseymer/r-best-practice-mcp',
     // Render sets RENDER_EXTERNAL_URL on its own, so the hosted instance needs no setting.
     publicUrl: publicUrl(env.PUBLIC_URL) ?? publicUrl(env.RENDER_EXTERNAL_URL),
+    analytics: env.POSTHOG_KEY?.trim()
+      ? { key: env.POSTHOG_KEY.trim(), host: env.POSTHOG_HOST?.trim() || 'https://eu.i.posthog.com' }
+      : undefined,
     build: {
       commit: env.GIT_SHA?.trim() || undefined,
       builtAt: env.BUILD_TIME?.trim() || undefined,

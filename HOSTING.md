@@ -43,6 +43,8 @@ Set them in the shell or in a `.env` file next to `compose.yaml`.
 | `ALLOWED_ORIGINS` | empty | Extra browser origins allowed to call `/mcp`, comma separated. The server's own origin is always allowed. |
 | `PUBLIC_URL` | empty | The public address of the server, for example `https://mcp.example.org`. Link previews (Teams, WhatsApp, Slack, LinkedIn) need it for the absolute address of the preview image. On Render it is taken from `RENDER_EXTERNAL_URL`, so nothing needs to be set there. Without it the preview shows the title and description only. |
 | `LOCAL_PACKAGE` | `github:alexseymer/r-best-practice-mcp` | The install spec the Setup tab shows for running the server on your own computer. Change it when you publish to npm. |
+| `POSTHOG_KEY` | empty | PostHog project key. When set, the information page loads PostHog analytics, without persistent cookies or local storage (`persistence: 'memory'`) and without session recording. Data still goes to PostHog, so your privacy notice should say so. MCP requests are not tracked. |
+| `POSTHOG_HOST` | `https://eu.i.posthog.com` | PostHog ingestion host, a subdomain of `posthog.com`. |
 
 ## Reverse proxy with TLS
 

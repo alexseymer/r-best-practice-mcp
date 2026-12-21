@@ -76,6 +76,10 @@ Four guided prompts. Each tells the assistant which questions to ask and how to 
 The page needs no external files: scripts, styles and the icon come from the server itself, so the
 Content-Security-Policy stays at `'self'`. It sets text only (never HTML from data) and has no write actions.
 
+The one exception is optional analytics: when `POSTHOG_KEY` is set, the page also loads PostHog through
+`/analytics.js`, and the policy of `GET /` additionally allows `https://*.posthog.com` (and `blob:` workers). It is off
+by default. It keeps its state in memory only and records no sessions. `/mcp` requests are not tracked.
+
 The hosted server is a different mode from the local one, because it must not read its own disk for a client:
 
 - The tools are `check_files`, `get_practice` and `create_project`. `check_project` is not offered, and calling it by name
@@ -100,7 +104,7 @@ Protection for a free public server:
 | Headers | `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and a Content-Security-Policy. |
 
 Settings come from environment variables: `PORT` (3000), `HOST` (0.0.0.0), `RATE_LIMIT_PER_MINUTE`, `TRUST_PROXY`,
-`ALLOWED_ORIGINS` (comma separated), `PUBLIC_URL` (for link previews), and `GIT_SHA` and `BUILD_TIME` for the build information in `/health`.
+`ALLOWED_ORIGINS` (comma separated), `PUBLIC_URL` (for link previews), `POSTHOG_KEY` and `POSTHOG_HOST` (analytics), and `GIT_SHA` and `BUILD_TIME` for the build information in `/health`.
 
 ## 4. Functional requirements
 

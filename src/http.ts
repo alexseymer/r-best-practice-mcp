@@ -24,6 +24,7 @@ const server = createHttpServer({
       maxBodyBytes,
       localPackage: config.localPackage,
       publicUrl: config.publicUrl,
+      analytics: config.analytics,
     }),
   ],
 });

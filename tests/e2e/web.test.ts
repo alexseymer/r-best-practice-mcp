@@ -15,7 +15,7 @@ const ALL_PRACTICES = kb.listPractices({}).practices;
 const TOTAL = ALL_PRACTICES.length;
 const AUTOMATED = ALL_PRACTICES.filter((p) => p.enforcement === 'automated').length;
 
-async function start(publicUrl?: string) {
+async function start(publicUrl?: string, analytics?: { key: string; host: string }) {
   const options = {
     version: '9.9.9',
     build: { commit: 'abc1234def', builtAt: '2026-11-23T10:00:00Z' },
@@ -23,6 +23,7 @@ async function start(publicUrl?: string) {
     maxBodyBytes: 2_000_000,
     localPackage: 'github:example/pkg',
     publicUrl,
+    analytics,
   };
   const server = createHttpServer({ ...options, routes: [createWebRoutes(options)] });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -271,5 +272,39 @@ describe('link preview', () => {
   it('escapes the public address inside the attributes', async () => {
     const html = await page('https://mcp.example.org/"><script>x</script>');
     expect(html).not.toContain('"><script>');
+  });
+});
+
+describe('analytics', () => {
+  it('is off without a key: no script, no third-party host in the policy', async () => {
+    const app = await start();
+    try {
+      const page = await fetch(`${app.url}/`);
+      expect(await page.text()).not.toContain('analytics.js');
+      expect(page.headers.get('content-security-policy')).not.toContain('posthog');
+      expect((await fetch(`${app.url}/analytics.js`)).status).toBe(404);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('with a key, loads PostHog from a separate script and allows it on the page only', async () => {
+    const app = await start(undefined, { key: 'phc_test', host: 'https://eu.i.posthog.com' });
+    try {
+      const page = await fetch(`${app.url}/`);
+      expect(await page.text()).toContain('<script src="/analytics.js" defer></script>');
+      const csp = page.headers.get('content-security-policy');
+      expect(csp).toContain("script-src 'self' https://*.posthog.com");
+      expect(csp).toContain("connect-src 'self' https://*.posthog.com");
+      const script = await (await fetch(`${app.url}/analytics.js`)).text();
+      expect(() => new Function(script)).not.toThrow();
+      expect(script).toContain('posthog.init("phc_test", {"api_host":"https://eu.i.posthog.com"');
+      expect(script).toContain('"persistence":"memory"');
+      expect(script).toContain('"disable_session_recording":true');
+      const api = await fetch(`${app.url}/api/system`);
+      expect(api.headers.get('content-security-policy')).not.toContain('posthog');
+    } finally {
+      await app.close();
+    }
   });
 });

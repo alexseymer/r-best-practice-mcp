@@ -14,6 +14,7 @@ import { APP_CSS } from './app-css.js';
 import { APP_JS } from './app-js.js';
 import { FONT_DISPLAY, FONT_TEXT } from './fonts.js';
 import { OG_IMAGE } from './og-image.js';
+import { analyticsJs, ANALYTICS_CSP } from './analytics-js.js';
 
 const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 1 29 8.5v15L16 31 3 23.5v-15z" fill="#2233c4"/><text x="16" y="23" font-family="system-ui,sans-serif" font-size="19" font-weight="800" text-anchor="middle" fill="#fff">R</text></svg>`;
 
@@ -26,6 +27,8 @@ export interface WebOptions {
   localPackage: string;
   /** Public address of the server, for the absolute URLs of link previews. */
   publicUrl?: string;
+  /** PostHog project key and ingestion host. Absent = no analytics. */
+  analytics?: { key: string; host: string };
   startedAt?: number;
 }
 
@@ -71,8 +74,11 @@ export function createWebRoutes(options: WebOptions): RouteHandler {
   const json = 'application/json; charset=utf-8';
 
   const practices = kb.listPractices({}).practices;
+  const { analytics } = options;
+  let page = INDEX_HTML.replace('<!--social-->', socialTags(options.publicUrl));
+  if (analytics) page = page.replace('</body>', '<script src="/analytics.js" defer></script>\n</body>');
   const staticAssets = new Map<string, Asset>([
-    ['/', asset(html, INDEX_HTML.replace('<!--social-->', socialTags(options.publicUrl)))],
+    ['/', asset(html, page)],
     ['/app.css', asset('text/css; charset=utf-8', APP_CSS)],
     ['/app.js', asset('text/javascript; charset=utf-8', APP_JS)],
     ['/favicon.svg', asset('image/svg+xml', FAVICON_SVG)],
@@ -81,6 +87,11 @@ export function createWebRoutes(options: WebOptions): RouteHandler {
     ['/fonts/text.woff2', asset('font/woff2', FONT_TEXT)],
     ['/api/practices', asset(json, JSON.stringify({ count: practices.length, practices }))],
   ]);
+
+  if (analytics) {
+    const script = analyticsJs(analytics.key, analytics.host);
+    staticAssets.set('/analytics.js', asset('text/javascript; charset=utf-8', script));
+  }
 
   function systemInfo() {
     const automated = practices.filter((p) => p.enforcement === 'automated').length;
@@ -141,6 +152,7 @@ export function createWebRoutes(options: WebOptions): RouteHandler {
       return true;
     }
 
+    if (analytics && url.pathname === '/') res.setHeader('Content-Security-Policy', ANALYTICS_CSP);
     serve(req, res, staticAssets.get(url.pathname)!);
     return true;
   };

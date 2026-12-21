@@ -33,6 +33,9 @@ services:
       PUBLIC_URL: ${PUBLIC_URL:-}
       # npm install spec shown on the Setup tab for running the server locally
       LOCAL_PACKAGE: ${LOCAL_PACKAGE:-github:alexseymer/r-best-practice-mcp}
+      # PostHog analytics on the information page (empty = off)
+      POSTHOG_KEY: ${POSTHOG_KEY:-}
+      POSTHOG_HOST: ${POSTHOG_HOST:-}
     restart: unless-stopped
     read_only: true
     tmpfs:

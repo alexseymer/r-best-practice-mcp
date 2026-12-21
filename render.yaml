@@ -18,3 +18,6 @@ services:
         value: "0.0.0.0"
       - key: TRUST_PROXY
         value: "1"
+      # PostHog analytics on the information page. The project key is public. Forks: remove it or use your own.
+      - key: POSTHOG_KEY
+        value: phc_vtDCjpmCpyvqumXPRm82xEVTrYiTsootwKpXtea4duY9
