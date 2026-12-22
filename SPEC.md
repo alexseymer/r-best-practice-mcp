@@ -78,7 +78,8 @@ Content-Security-Policy stays at `'self'`. It sets text only (never HTML from da
 
 The one exception is optional analytics: when `POSTHOG_KEY` is set, the page also loads PostHog through
 `/analytics.js`, and the policy of `GET /` additionally allows `https://*.posthog.com` (and `blob:` workers). It is off
-by default. It keeps its state in memory only and records no sessions. `/mcp` requests are not tracked.
+by default. It keeps its state in memory only and records no sessions. With it, `GET /privacy` serves a privacy notice,
+linked in the footer, that names `PRIVACY_CONTACT`. `/mcp` requests are not tracked.
 
 The hosted server is a different mode from the local one, because it must not read its own disk for a client:
 

@@ -21,3 +21,6 @@ services:
       # PostHog analytics on the information page. The project key is public. Forks: remove it or use your own.
       - key: POSTHOG_KEY
         value: phc_vtDCjpmCpyvqumXPRm82xEVTrYiTsootwKpXtea4duY9
+      # Name, postal address and email for /privacy. Entered in the dashboard, not kept in the repository.
+      - key: PRIVACY_CONTACT
+        sync: false

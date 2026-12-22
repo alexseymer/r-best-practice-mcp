@@ -15,7 +15,7 @@ const ALL_PRACTICES = kb.listPractices({}).practices;
 const TOTAL = ALL_PRACTICES.length;
 const AUTOMATED = ALL_PRACTICES.filter((p) => p.enforcement === 'automated').length;
 
-async function start(publicUrl?: string, analytics?: { key: string; host: string }) {
+async function start(publicUrl?: string, analytics?: { key: string; host: string }, privacyContact?: string) {
   const options = {
     version: '9.9.9',
     build: { commit: 'abc1234def', builtAt: '2026-11-23T10:00:00Z' },
@@ -24,6 +24,7 @@ async function start(publicUrl?: string, analytics?: { key: string; host: string
     localPackage: 'github:example/pkg',
     publicUrl,
     analytics,
+    privacyContact,
   };
   const server = createHttpServer({ ...options, routes: [createWebRoutes(options)] });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -303,6 +304,36 @@ describe('analytics', () => {
       expect(script).toContain('"disable_session_recording":true');
       const api = await fetch(`${app.url}/api/system`);
       expect(api.headers.get('content-security-policy')).not.toContain('posthog');
+    } finally {
+      await app.close();
+    }
+  });
+});
+
+describe('privacy notice', () => {
+  const analytics = { key: 'phc_test', host: 'https://eu.i.posthog.com' };
+
+  it('is not served or linked without analytics', async () => {
+    const app = await start();
+    try {
+      expect((await fetch(`${app.url}/privacy`)).status).toBe(404);
+      expect(await (await fetch(`${app.url}/`)).text()).not.toContain('/privacy');
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('is linked from the page and shows the contact, escaped', async () => {
+    const app = await start(undefined, analytics, 'Jane Doe <script>');
+    try {
+      expect(await (await fetch(`${app.url}/`)).text()).toContain('<a href="/privacy">Privacy notice</a>');
+      const res = await fetch(`${app.url}/privacy`);
+      expect(res.status).toBe(200);
+      expect(res.headers.get('content-security-policy')).not.toContain('posthog');
+      const html = await res.text();
+      expect(html).toContain('<html lang="en">');
+      expect(html).toContain('Jane Doe &lt;script&gt;');
+      expect(html).not.toContain('<script');
     } finally {
       await app.close();
     }

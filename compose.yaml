@@ -36,6 +36,8 @@ services:
       # PostHog analytics on the information page (empty = off)
       POSTHOG_KEY: ${POSTHOG_KEY:-}
       POSTHOG_HOST: ${POSTHOG_HOST:-}
+      # Name, postal address and email of the person responsible, shown on /privacy
+      PRIVACY_CONTACT: ${PRIVACY_CONTACT:-}
     restart: unless-stopped
     read_only: true
     tmpfs:

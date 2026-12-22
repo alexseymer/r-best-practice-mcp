@@ -25,6 +25,7 @@ const server = createHttpServer({
       localPackage: config.localPackage,
       publicUrl: config.publicUrl,
       analytics: config.analytics,
+      privacyContact: config.privacyContact,
     }),
   ],
 });

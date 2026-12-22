@@ -15,6 +15,7 @@ import { APP_JS } from './app-js.js';
 import { FONT_DISPLAY, FONT_TEXT } from './fonts.js';
 import { OG_IMAGE } from './og-image.js';
 import { analyticsJs, ANALYTICS_CSP } from './analytics-js.js';
+import { privacyHtml } from './privacy-html.js';
 
 const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 1 29 8.5v15L16 31 3 23.5v-15z" fill="#2233c4"/><text x="16" y="23" font-family="system-ui,sans-serif" font-size="19" font-weight="800" text-anchor="middle" fill="#fff">R</text></svg>`;
 
@@ -29,6 +30,8 @@ export interface WebOptions {
   publicUrl?: string;
   /** PostHog project key and ingestion host. Absent = no analytics. */
   analytics?: { key: string; host: string };
+  /** Name and address of the person responsible, shown in the privacy notice. */
+  privacyContact?: string;
   startedAt?: number;
 }
 
@@ -76,7 +79,11 @@ export function createWebRoutes(options: WebOptions): RouteHandler {
   const practices = kb.listPractices({}).practices;
   const { analytics } = options;
   let page = INDEX_HTML.replace('<!--social-->', socialTags(options.publicUrl));
-  if (analytics) page = page.replace('</body>', '<script src="/analytics.js" defer></script>\n</body>');
+  if (analytics) {
+    page = page
+      .replace('>Source code</a>.', '>Source code</a>. <a href="/privacy">Privacy notice</a>.')
+      .replace('</body>', '<script src="/analytics.js" defer></script>\n</body>');
+  }
   const staticAssets = new Map<string, Asset>([
     ['/', asset(html, page)],
     ['/app.css', asset('text/css; charset=utf-8', APP_CSS)],
@@ -91,6 +98,7 @@ export function createWebRoutes(options: WebOptions): RouteHandler {
   if (analytics) {
     const script = analyticsJs(analytics.key, analytics.host);
     staticAssets.set('/analytics.js', asset('text/javascript; charset=utf-8', script));
+    staticAssets.set('/privacy', asset(html, privacyHtml(options.privacyContact)));
   }
 
   function systemInfo() {

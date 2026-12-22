@@ -14,6 +14,8 @@ export interface HttpConfig {
   publicUrl?: string;
   /** PostHog analytics on the information page. Off when there is no project key. */
   analytics?: { key: string; host: string };
+  /** Who is responsible for the hosted server, for the privacy notice. */
+  privacyContact?: string;
   build: { commit?: string; builtAt?: string };
 }
 
@@ -51,6 +53,7 @@ export function readHttpConfig(env: NodeJS.ProcessEnv = process.env): HttpConfig
     analytics: env.POSTHOG_KEY?.trim()
       ? { key: env.POSTHOG_KEY.trim(), host: env.POSTHOG_HOST?.trim() || 'https://eu.i.posthog.com' }
       : undefined,
+    privacyContact: env.PRIVACY_CONTACT?.trim() || undefined,
     build: {
       commit: env.GIT_SHA?.trim() || undefined,
       builtAt: env.BUILD_TIME?.trim() || undefined,

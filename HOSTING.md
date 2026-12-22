@@ -45,6 +45,7 @@ Set them in the shell or in a `.env` file next to `compose.yaml`.
 | `LOCAL_PACKAGE` | `github:alexseymer/r-best-practice-mcp` | The install spec the Setup tab shows for running the server on your own computer. Change it when you publish to npm. |
 | `POSTHOG_KEY` | empty | PostHog project key. When set, the information page loads PostHog analytics, without persistent cookies or local storage (`persistence: 'memory'`) and without session recording. Data still goes to PostHog, so your privacy notice should say so. MCP requests are not tracked. |
 | `POSTHOG_HOST` | `https://eu.i.posthog.com` | PostHog ingestion host, a subdomain of `posthog.com`. |
+| `PRIVACY_CONTACT` | empty | Name, postal address and email of the person responsible, shown on `/privacy` (served when analytics is on). Without it the notice only links to the issue tracker, which is not enough under the GDPR. |
 
 ## Reverse proxy with TLS
 
