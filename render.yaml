@@ -18,9 +18,9 @@ services:
         value: "0.0.0.0"
       - key: TRUST_PROXY
         value: "1"
-      # PostHog analytics on the information page. The project key is public. Forks: remove it or use your own.
+      # PostHog analytics on the information page. Both are entered in the Render dashboard; analytics needs both.
       - key: POSTHOG_KEY
-        value: phc_vtDCjpmCpyvqumXPRm82xEVTrYiTsootwKpXtea4duY9
+        sync: false
       # Name, postal address and email for /privacy. Entered in the dashboard, not kept in the repository.
       - key: PRIVACY_CONTACT
         sync: false

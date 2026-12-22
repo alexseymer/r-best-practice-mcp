@@ -72,14 +72,19 @@ Four guided prompts. Each tells the assistant which questions to ask and how to 
 | `GET /` | The landing and information page with four sections: **Overview** (what the server does, how it differs from documentation search and from the R-session MCP servers, an example finding), **Practices** (search and filter the 113 practices, open one for its details, examples and references, deep links such as `/#practices/pkg-readme`), **System** (status, version, build, uptime, counts, limits, tools, endpoints) and **Setup** (copyable configuration for Claude Code, Claude Desktop, Cursor and VS Code, for the hosted server and for a local install). `/dashboard` redirects to `/`. |
 | `GET /api/practices`, `GET /api/system` | Read-only JSON for the page. `/api/system` shows no host details, paths or secrets. |
 | `GET /app.css`, `/app.js`, `/favicon.svg`, `/og.png` | The page's assets. Served with gzip and an ETag. `/og.png` (1200 x 630) is the image of link previews; the page has Open Graph and Twitter card tags for it when `PUBLIC_URL` (or `RENDER_EXTERNAL_URL`) is set. |
+| `GET /privacy` | Legal and privacy notice with `PRIVACY_CONTACT`. Served only when analytics is on, and linked in the footer. |
 
 The page needs no external files: scripts, styles and the icon come from the server itself, so the
 Content-Security-Policy stays at `'self'`. It sets text only (never HTML from data) and has no write actions.
 
-The one exception is optional analytics: when `POSTHOG_KEY` is set, the page also loads PostHog through
-`/analytics.js`, and the policy of `GET /` additionally allows `https://*.posthog.com` (and `blob:` workers). It is off
-by default. It keeps its state in memory only and records no sessions. With it, `GET /privacy` serves a privacy notice,
-linked in the footer, that names `PRIVACY_CONTACT`. `/mcp` requests are not tracked.
+The one exception is optional analytics. It is on only when both `POSTHOG_KEY` and `PRIVACY_CONTACT` are set. With a
+key but no contact it stays off and the server logs a warning. When it is on, the page also loads PostHog through
+`/analytics.js`, and the policy of `GET /` additionally allows `https://*.posthog.com`. It
+captures one page view per load and two events: `section_opened` (property `section`) and `config_copied` (properties
+`client`, `mode`). Autocapture, heatmaps, web vitals, surveys, feature flags, exception capture and session recording
+are off. It uses no cookies or browser storage. Browsers that send Do Not Track or Global Privacy Control do not load
+PostHog at all. With analytics on, `GET /privacy` serves a Legal and privacy notice that names `PRIVACY_CONTACT`,
+linked in the footer. `/mcp` requests are not tracked.
 
 The hosted server is a different mode from the local one, because it must not read its own disk for a client:
 
@@ -105,7 +110,7 @@ Protection for a free public server:
 | Headers | `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and a Content-Security-Policy. |
 
 Settings come from environment variables: `PORT` (3000), `HOST` (0.0.0.0), `RATE_LIMIT_PER_MINUTE`, `TRUST_PROXY`,
-`ALLOWED_ORIGINS` (comma separated), `PUBLIC_URL` (for link previews), `POSTHOG_KEY` and `POSTHOG_HOST` (analytics), and `GIT_SHA` and `BUILD_TIME` for the build information in `/health`.
+`ALLOWED_ORIGINS` (comma separated), `PUBLIC_URL` (for link previews), `POSTHOG_KEY`, `POSTHOG_HOST` and `PRIVACY_CONTACT` (analytics), and `GIT_SHA` and `BUILD_TIME` for the build information in `/health`.
 
 ## 4. Functional requirements
 

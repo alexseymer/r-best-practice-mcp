@@ -34,6 +34,11 @@ export const APP_JS = String.raw`(function () {
 
   function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
 
+  /* Analytics is optional: without PostHog on the page this does nothing. */
+  function track(event, properties) {
+    if (window.posthog && window.posthog.capture) window.posthog.capture(event, properties);
+  }
+
   function getJson(url) {
     return fetch(url, { headers: { Accept: 'application/json' } }).then(function (response) {
       if (!response.ok) throw new Error('HTTP ' + response.status);
@@ -53,6 +58,7 @@ export const APP_JS = String.raw`(function () {
 
   function showTab(name) {
     if (currentTab && currentTab !== name) window.scrollTo(0, 0);
+    if (currentTab !== name) track('section_opened', { section: name });
     currentTab = name;
     TABS.forEach(function (tab) {
       var selected = tab === name;
@@ -491,9 +497,18 @@ export const APP_JS = String.raw`(function () {
 
   /* ---------- copy and code boxes ---------- */
 
+  function trackCopy(button) {
+    var card = button.closest('.client');
+    track('config_copied', {
+      client: card ? card.querySelector('summary').textContent : 'Overview',
+      mode: card ? state.mode : 'remote'
+    });
+  }
+
   function copyText(text, button) {
     var original = button.textContent;
     function finish(ok) {
+      if (ok) trackCopy(button);
       button.textContent = ok ? 'Copied' : 'Select and copy';
       setTimeout(function () { button.textContent = original; }, 1800);
     }

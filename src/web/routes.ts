@@ -9,6 +9,7 @@ import { kb } from '../data/knowledge-base.js';
 import { toolsFor } from '../tools/schemas.js';
 import { FILE_LIMITS } from '../check-files.js';
 import type { BuildInfo, RouteHandler } from '../http-server.js';
+import type { AnalyticsConfig } from '../http-config.js';
 import { INDEX_HTML, socialTags } from './index-html.js';
 import { APP_CSS } from './app-css.js';
 import { APP_JS } from './app-js.js';
@@ -28,10 +29,8 @@ export interface WebOptions {
   localPackage: string;
   /** Public address of the server, for the absolute URLs of link previews. */
   publicUrl?: string;
-  /** PostHog project key and ingestion host. Absent = no analytics. */
-  analytics?: { key: string; host: string };
-  /** Name and address of the person responsible, shown in the privacy notice. */
-  privacyContact?: string;
+  /** Absent = no analytics and no privacy notice. */
+  analytics?: AnalyticsConfig;
   startedAt?: number;
 }
 
@@ -81,8 +80,9 @@ export function createWebRoutes(options: WebOptions): RouteHandler {
   let page = INDEX_HTML.replace('<!--social-->', socialTags(options.publicUrl));
   if (analytics) {
     page = page
-      .replace('>Source code</a>.', '>Source code</a>. <a href="/privacy">Privacy notice</a>.')
-      .replace('</body>', '<script src="/analytics.js" defer></script>\n</body>');
+      .replace('>Source code</a>.', '>Source code</a>. <a href="/privacy">Legal and privacy notice</a>.')
+      // Before app.js, which reports the first section as soon as it runs.
+      .replace('<script src="/app.js"', '<script src="/analytics.js" defer></script>\n<script src="/app.js"');
   }
   const staticAssets = new Map<string, Asset>([
     ['/', asset(html, page)],
@@ -98,7 +98,7 @@ export function createWebRoutes(options: WebOptions): RouteHandler {
   if (analytics) {
     const script = analyticsJs(analytics.key, analytics.host);
     staticAssets.set('/analytics.js', asset('text/javascript; charset=utf-8', script));
-    staticAssets.set('/privacy', asset(html, privacyHtml(options.privacyContact)));
+    staticAssets.set('/privacy', asset(html, privacyHtml(analytics.contact)));
   }
 
   function systemInfo() {

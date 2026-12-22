@@ -5,17 +5,19 @@ import zlib from 'zlib';
 import { AddressInfo } from 'net';
 import { createHttpServer } from '../../src/http-server';
 import { kb } from '../../src/data/knowledge-base';
+import type { AnalyticsConfig } from '../../src/http-config';
 import { createWebRoutes } from '../../src/web/routes';
 import { INDEX_HTML } from '../../src/web/index-html';
 import { APP_CSS } from '../../src/web/app-css';
 import { APP_JS } from '../../src/web/app-js';
+import { analyticsJs } from '../../src/web/analytics-js';
 
 // Counts come from the knowledge base, so adding a practice does not break these tests.
 const ALL_PRACTICES = kb.listPractices({}).practices;
 const TOTAL = ALL_PRACTICES.length;
 const AUTOMATED = ALL_PRACTICES.filter((p) => p.enforcement === 'automated').length;
 
-async function start(publicUrl?: string, analytics?: { key: string; host: string }, privacyContact?: string) {
+async function start(publicUrl?: string, analytics?: AnalyticsConfig) {
   const options = {
     version: '9.9.9',
     build: { commit: 'abc1234def', builtAt: '2026-11-23T10:00:00Z' },
@@ -24,7 +26,6 @@ async function start(publicUrl?: string, analytics?: { key: string; host: string
     localPackage: 'github:example/pkg',
     publicUrl,
     analytics,
-    privacyContact,
   };
   const server = createHttpServer({ ...options, routes: [createWebRoutes(options)] });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -276,6 +277,8 @@ describe('link preview', () => {
   });
 });
 
+const ANALYTICS = { key: 'phc_test', host: 'https://eu.i.posthog.com', contact: 'Jane Doe\nMain Street 1' };
+
 describe('analytics', () => {
   it('is off without a key: no script, no third-party host in the policy', async () => {
     const app = await start();
@@ -289,19 +292,39 @@ describe('analytics', () => {
     }
   });
 
+  it.each([
+    [{ globalPrivacyControl: true }, false],
+    [{ doNotTrack: '1' }, false],
+    [{ doNotTrack: null }, true],
+  ])('with the browser signals %j, loads PostHog: %s', (navigator, loads) => {
+    const inserted: unknown[] = [];
+    const document = {
+      createElement: () => ({}),
+      getElementsByTagName: () => [{ parentNode: { insertBefore: (node: unknown) => inserted.push(node) } }],
+    };
+    const window: Record<string, any> = {};
+    const script = analyticsJs('phc_test', 'https://eu.i.posthog.com').replace('\nposthog.init(', '\nwindow.posthog.init(');
+    new Function('window', 'document', 'navigator', script)(window, document, navigator);
+    expect(inserted).toHaveLength(loads ? 1 : 0);
+    expect(window.posthog !== undefined).toBe(loads);
+  });
+
   it('with a key, loads PostHog from a separate script and allows it on the page only', async () => {
-    const app = await start(undefined, { key: 'phc_test', host: 'https://eu.i.posthog.com' });
+    const app = await start(undefined, ANALYTICS);
     try {
       const page = await fetch(`${app.url}/`);
-      expect(await page.text()).toContain('<script src="/analytics.js" defer></script>');
+      expect(await page.text()).toContain(
+        '<script src="/analytics.js" defer></script>\n<script src="/app.js" defer></script>'
+      );
       const csp = page.headers.get('content-security-policy');
       expect(csp).toContain("script-src 'self' https://*.posthog.com");
       expect(csp).toContain("connect-src 'self' https://*.posthog.com");
       const script = await (await fetch(`${app.url}/analytics.js`)).text();
       expect(() => new Function(script)).not.toThrow();
       expect(script).toContain('posthog.init("phc_test", {"api_host":"https://eu.i.posthog.com"');
-      expect(script).toContain('"persistence":"memory"');
-      expect(script).toContain('"disable_session_recording":true');
+      for (const option of ['"persistence":"memory"', '"autocapture":false', '"disable_session_recording":true']) {
+        expect(script).toContain(option);
+      }
       const api = await fetch(`${app.url}/api/system`);
       expect(api.headers.get('content-security-policy')).not.toContain('posthog');
     } finally {
@@ -311,8 +334,6 @@ describe('analytics', () => {
 });
 
 describe('privacy notice', () => {
-  const analytics = { key: 'phc_test', host: 'https://eu.i.posthog.com' };
-
   it('is not served or linked without analytics', async () => {
     const app = await start();
     try {
@@ -324,15 +345,15 @@ describe('privacy notice', () => {
   });
 
   it('is linked from the page and shows the contact, escaped', async () => {
-    const app = await start(undefined, analytics, 'Jane Doe <script>');
+    const app = await start(undefined, { ...ANALYTICS, contact: 'Jane Doe <script>\nMain Street 1' });
     try {
-      expect(await (await fetch(`${app.url}/`)).text()).toContain('<a href="/privacy">Privacy notice</a>');
+      expect(await (await fetch(`${app.url}/`)).text()).toContain('<a href="/privacy">Legal and privacy notice</a>');
       const res = await fetch(`${app.url}/privacy`);
       expect(res.status).toBe(200);
       expect(res.headers.get('content-security-policy')).not.toContain('posthog');
       const html = await res.text();
       expect(html).toContain('<html lang="en">');
-      expect(html).toContain('Jane Doe &lt;script&gt;');
+      expect(html).toContain('Jane Doe &lt;script&gt;<br>Main Street 1');
       expect(html).not.toContain('<script');
     } finally {
       await app.close();

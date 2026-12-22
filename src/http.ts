@@ -7,6 +7,9 @@ import { getRuntimeConfig } from './config/runtime.js';
 import { logger } from './utils/logger.js';
 
 const config = readHttpConfig();
+if (process.env.POSTHOG_KEY?.trim() && !config.analytics) {
+  logger.warn('Analytics is off: POSTHOG_KEY is set, but PRIVACY_CONTACT is missing');
+}
 const version = getRuntimeConfig().version;
 const maxBodyBytes = 2_000_000;
 const server = createHttpServer({
@@ -25,7 +28,6 @@ const server = createHttpServer({
       localPackage: config.localPackage,
       publicUrl: config.publicUrl,
       analytics: config.analytics,
-      privacyContact: config.privacyContact,
     }),
   ],
 });

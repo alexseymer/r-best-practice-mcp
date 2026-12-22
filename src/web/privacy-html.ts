@@ -6,17 +6,15 @@ function escapeHtml(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-export function privacyHtml(contact?: string): string {
-  const controller = contact
-    ? escapeHtml(contact)
-    : 'The operator of this server. You can reach them through the <a href="https://github.com/alexseymer/r-best-practice-mcp/issues" rel="noopener">issue tracker</a>.';
+export function privacyHtml(contact: string): string {
+  const controller = escapeHtml(contact).replace(/\r?\n/g, '<br>');
 
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Privacy notice: R Best Practices MCP</title>
+<title>Legal and privacy notice: R Best Practices MCP</title>
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/app.css">
@@ -29,16 +27,17 @@ export function privacyHtml(contact?: string): string {
 </header>
 
 <main class="page wrap">
-  <h1 class="page-title">Privacy notice</h1>
-  <p class="intro">What happens to your data when you use this website and the hosted MCP server. Last updated: 22 December 2026.</p>
+  <h1 class="page-title">Legal and privacy notice</h1>
+  <p class="intro">Who runs this website, and what happens to your data when you use this website and the hosted MCP server. Last updated: 22 December 2026.</p>
 
   <h2>Who is responsible</h2>
+  <p>This website and the hosted MCP server are run by:</p>
   <p>${controller}</p>
 
   <h2>Website analytics</h2>
   <p>We use PostHog, a service of PostHog Inc., to see how this website is used and to improve it. Your data is sent to PostHog's cloud in the EU. PostHog processes it on our behalf.</p>
   <ul>
-    <li><strong>What is collected:</strong> the pages and sections you view, the referring page, clicks and pointer positions on the page, page performance, your browser, operating system, device type and screen size, the time, and a random identifier.</li>
+    <li><strong>What is collected:</strong> the page and sections you open, whether you copy a setup configuration and for which client, the referring page, your browser, operating system, device type and screen size, the time, and a random identifier.</li>
     <li><strong>IP address:</strong> PostHog receives it with each request and may derive an approximate location (country and city) from it. It is not stored with the analytics data.</li>
     <li><strong>No cookies:</strong> the analytics script stores nothing in your browser. The random identifier is kept in memory only and is gone when you close or reload the page.</li>
     <li><strong>No session recording</strong>, and we do not try to identify you.</li>
@@ -55,7 +54,7 @@ export function privacyHtml(contact?: string): string {
 
   <h2>Your rights</h2>
   <p>You can ask for access to, correction or deletion of your personal data, ask us to restrict its processing, and object to processing based on legitimate interest. Because we do not identify visitors, we may be unable to find data that belongs to you. You can also complain to a data protection supervisory authority.</p>
-  <p>To opt out of analytics, block <code>posthog.com</code> with a content blocker or turn off JavaScript. The MCP server works without it.</p>
+  <p>To opt out of analytics, turn on Do Not Track or Global Privacy Control in your browser. PostHog is then not loaded at all. A content blocker that blocks <code>posthog.com</code> has the same effect.</p>
 
   <p><a href="/">Back to the start page</a></p>
 </main>

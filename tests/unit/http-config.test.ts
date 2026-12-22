@@ -63,9 +63,15 @@ describe('readHttpConfig', () => {
 });
 
 describe('analytics settings', () => {
-  it('is off without POSTHOG_KEY and uses the EU host by default', () => {
+  it('needs both the key and the contact, and uses the EU host by default', () => {
     expect(readHttpConfig({}).analytics).toBeUndefined();
-    expect(readHttpConfig({ POSTHOG_KEY: ' ' }).analytics).toBeUndefined();
-    expect(readHttpConfig({ POSTHOG_KEY: 'phc_x' }).analytics).toEqual({ key: 'phc_x', host: 'https://eu.i.posthog.com' });
+    expect(readHttpConfig({ POSTHOG_KEY: 'phc_x' }).analytics).toBeUndefined();
+    expect(readHttpConfig({ PRIVACY_CONTACT: 'Jane Doe' }).analytics).toBeUndefined();
+    expect(readHttpConfig({ POSTHOG_KEY: 'phc_x', PRIVACY_CONTACT: ' ' }).analytics).toBeUndefined();
+    expect(readHttpConfig({ POSTHOG_KEY: 'phc_x', PRIVACY_CONTACT: 'Jane Doe' }).analytics).toEqual({
+      key: 'phc_x',
+      host: 'https://eu.i.posthog.com',
+      contact: 'Jane Doe',
+    });
   });
 });
