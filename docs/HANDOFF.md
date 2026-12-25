@@ -6,7 +6,7 @@ its source. As of 2026-12-25, based on the last fetch of `origin`.
 ## Status (Stand)
 
 - Version 0.9.0 is not released. `package.json` says `0.9.0`, the CHANGELOG heading says "not released yet", and the
-  only tag is `v0.8.5-legacy` (`git tag`). Sources: [CHANGELOG.md](../CHANGELOG.md), [SPEC.md](../SPEC.md) §8.3.
+  only tag is `v0.8.5-legacy` (`git tag`). Sources: [CHANGELOG.md](../CHANGELOG.md), [SPEC.md](../SPEC.md) §8 "Open questions", item 3.
 - The product is an MCP server only: three tools, four guided prompts, practices as resources, and a hosted HTTP mode
   with an information page. Sources: [SPEC.md](../SPEC.md) §3, [CLAUDE.md](../CLAUDE.md).
 - npm and Docker Hub: not published yet. Source: [SPEC.md](../SPEC.md) §6, [PUBLISH.md](../PUBLISH.md).
@@ -25,9 +25,9 @@ its source. As of 2026-12-25, based on the last fetch of `origin`.
 ## Open (Offen)
 
 - Merge of `claude/posthog-analytics` into main, after rebasing on `origin/main` for the audit fix: open, user decides.
-- Release date of 0.9.0: [SPEC.md](../SPEC.md) §8.3. See [PUBLISH.md](../PUBLISH.md) for the steps.
-- Which project type `create_project` adds next: [SPEC.md](../SPEC.md) §8.1.
-- Filter for the practice list as a tool, or the resource index only: [SPEC.md](../SPEC.md) §8.2.
+- Release date of 0.9.0: [SPEC.md](../SPEC.md) §8 "Open questions", item 3. See [PUBLISH.md](../PUBLISH.md) for the steps.
+- Which project type `create_project` adds next: [SPEC.md](../SPEC.md) §8 "Open questions", item 1.
+- Filter for the practice list as a tool, or the resource index only: [SPEC.md](../SPEC.md) §8 "Open questions", item 2.
 - Candidate practices not yet added (Tiers A to C): [dossier](r-best-practices-dossier.md), section "Ranked candidate
   list".
 
