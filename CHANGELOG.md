@@ -6,6 +6,9 @@ The server is now an MCP server only. The web interface, the REST API, the comma
 are removed. The last version with them is tagged `v0.8.5-legacy`.
 
 ### Added
+- Optional PostHog analytics on the information page, on only when both `POSTHOG_KEY` and `PRIVACY_CONTACT` are set.
+  It records a page view and the events `section_opened` and `config_copied`, with no cookies or browser storage.
+  Browsers that send Do Not Track or Global Privacy Control do not load it. `/privacy` serves a legal and privacy notice.
 - Link previews: Open Graph and Twitter card tags and a 1200 x 630 preview image (`/og.png`), so a shared link looks right
   in Teams, WhatsApp, Slack and LinkedIn. The absolute addresses come from `PUBLIC_URL`, or on Render from
   `RENDER_EXTERNAL_URL`.

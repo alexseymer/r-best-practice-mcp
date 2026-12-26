@@ -128,6 +128,7 @@ server by hand.
 
 - Subject in the imperative, describing the change. Body explains the why.
 - One concern per pull request. Merge when CI is green.
+- Whoever finishes a piece of work updates [docs/HANDOFF.md](docs/HANDOFF.md): what is done, what is open, the next step.
 
 ## References
 

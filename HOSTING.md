@@ -43,6 +43,9 @@ Set them in the shell or in a `.env` file next to `compose.yaml`.
 | `ALLOWED_ORIGINS` | empty | Extra browser origins allowed to call `/mcp`, comma separated. The server's own origin is always allowed. |
 | `PUBLIC_URL` | empty | The public address of the server, for example `https://mcp.example.org`. Link previews (Teams, WhatsApp, Slack, LinkedIn) need it for the absolute address of the preview image. On Render it is taken from `RENDER_EXTERNAL_URL`, so nothing needs to be set there. Without it the preview shows the title and description only. |
 | `LOCAL_PACKAGE` | `github:alexseymer/r-best-practice-mcp` | The install spec the Setup tab shows for running the server on your own computer. Change it when you publish to npm. |
+| `POSTHOG_KEY` | empty | PostHog project key. Analytics on the information page is on only when this and `PRIVACY_CONTACT` are both set. With a key but no contact it stays off and the server logs a warning. MCP requests are not tracked. |
+| `POSTHOG_HOST` | `https://eu.i.posthog.com` | PostHog ingestion host, a subdomain of `posthog.com`. Used when analytics is on. |
+| `PRIVACY_CONTACT` | empty | Name, postal address and email of the person responsible. Required for analytics. Shown on `/privacy` when analytics is on. |
 
 ## Reverse proxy with TLS
 
@@ -90,7 +93,7 @@ repository. Then one command is enough, with no `-f` flags:
 ```env
 # .env
 COMPOSE_FILE=compose.yaml:compose.traefik.yaml
-MCP_HOST=r-best-practice-mcp.seymer.at
+MCP_HOST=mcp.example.org
 TRAEFIK_NETWORK=<dein Traefik-Netzwerk>
 TRAEFIK_ENTRYPOINT=<dein HTTPS-Entrypoint>
 TRAEFIK_CERTRESOLVER=<dein Resolver>
