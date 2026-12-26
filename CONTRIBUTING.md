@@ -1,6 +1,8 @@
 # Contributing to R Best Practices MCP Server
 
-Thank you for your interest in contributing! This document provides guidelines and instructions for contributing to the project.
+Thank you for your interest in contributing! This file covers the workflow. The architecture and the step-by-step
+guides for practices, rules and templates are in [CLAUDE.md](CLAUDE.md); what the product does and its scope are in
+[SPEC.md](SPEC.md). Where this file and [CLAUDE.md](CLAUDE.md) disagree, CLAUDE.md wins.
 
 ## Code of Conduct
 
@@ -8,316 +10,120 @@ Be respectful and constructive in all interactions. We welcome contributors from
 
 ## How we work
 
-This project follows the Linux principle: small, focused programs that work together (results on stdout, status on
-stderr, text and JSON as the interface), and open, iterative development (small pull requests, release early and
-often, users as co-developers). Read [Core Principles](CLAUDE.md#core-principles-the-linux-principle) before a larger
-change.
+Small, focused, cooperating programs, and open, iterative development: small pull requests with one concern each,
+merged when CI is green. Read [Principles](CLAUDE.md#principles) before a larger change, and keep the change inside
+the scope in [SPEC.md](SPEC.md) §1 and §7.
 
-## Getting Started
+## Getting started
 
-### Prerequisites
-- Node.js >= 20.0.0
-- npm >= 10.0.0
-- Git
-- Familiarity with TypeScript and Jest
-
-### Setup for Development
+Requires Node.js 20 or newer, Git, and some familiarity with TypeScript and Jest.
 
 ```bash
 # Fork and clone the repository
 git clone https://github.com/YOUR-USERNAME/r-best-practice-mcp.git
 cd r-best-practice-mcp
 
-# Install dependencies
-npm install
+npm install                       # also builds dist/ (prepare script)
+git checkout -b your-change main  # branch from main
+```
 
-# Create a feature branch
-git checkout -b feature/your-feature-name
+## Making changes
 
-# Make changes, test, and commit
+### Code style
+
+- TypeScript strict mode. `npx tsc --noEmit` and `npm run lint` must pass.
+- camelCase for variables and functions, PascalCase for types and classes.
+- One responsibility per function. Prefer `async`/`await` over `.then()`.
+- Comment only non-obvious logic.
+- Logs go to stderr. Stdout is reserved for the MCP protocol.
+
+The modules and their responsibilities are listed under [Architecture](CLAUDE.md#architecture).
+
+### Adding a best practice
+
+Practices are plain data in `src/data/practices/<workflow>.ts`. Read the
+[R best practices dossier](docs/r-best-practices-dossier.md) first, then follow
+[Adding a best practice](CLAUDE.md#adding-a-best-practice). The required fields are also shown in the README under
+[Contributing](README.md#contributing).
+
+- New practices use `enforcement: 'guidance'`. An automated check needs a matching rule and tests (often a separate
+  follow-up).
+- `tests/unit/practice-content.test.ts` requires `details`, distinct good and bad examples and at least one `https`
+  reference. Run it with `npm test -- practice-content`.
+- Prefer a focused pull request: practice data alone when possible.
+
+### Adding a rule (automated check)
+
+One rule is one `RuleDef` in `src/engine/rules/<workflow>.ts`, with the same id as its practice and tests in
+`tests/unit/rules/<workflow>.test.ts`. See [Adding a rule](CLAUDE.md#adding-a-rule-automated-check).
+
+### Adding a project template
+
+One generator per project type in `src/engine/templates/<workflow>.ts`, called from the switch in
+`src/engine/template-generator.ts`. See [Adding a project template](CLAUDE.md#adding-a-project-template).
+
+### Adding or changing an MCP tool
+
+The server has three tools on purpose. A new tool needs a change in [SPEC.md](SPEC.md) first. Tool names,
+descriptions and input schemas are defined in `src/tools/schemas.ts`; the calls are handled in `src/server.ts`.
+Document the change in [README.md](README.md).
+
+## Testing
+
+All new code needs tests. Fixtures are in `tests/fixtures/`, including example projects under
+`tests/fixtures/examples/`. See [Testing](CLAUDE.md#testing).
+
+```bash
+npm test                          # all tests with coverage
+npm run test:watch                # watch mode
+npm test -- mcp-surface           # one file, by name
+```
+
+- Name tests clearly, for example `should validate R package structure`.
+- Test the normal case and the error cases: missing files, invalid input, edge cases.
+- Aim for 90% coverage or more for new code. `npm test` prints the coverage report.
+
+## Commit messages
+
+The subject is in the imperative and describes the change, for example `Add a rule for missing NEWS.md`. The body
+explains why. See [Commit and pull request conventions](CLAUDE.md#commit-and-pull-request-conventions).
+
+## Submitting changes
+
+Before you open a pull request:
+
+```bash
 npm test
-npm run build
+npm run lint
+npx tsc --noEmit
 ```
 
-## Making Changes
+Then push the branch to your fork and open a pull request against `main`. Fill in the
+[pull request template](.github/pull_request_template.md). Keep one concern per pull request and update the
+documentation where a user will look for it. The pull request is merged when CI is green.
 
-### Code Style
+## Bug reports and feature requests
 
-- **Use TypeScript strict mode** — All code must pass `npm run build`
-- **Follow naming conventions** — Use camelCase for variables/functions, PascalCase for types/classes
-- **Keep functions focused** — One responsibility per function
-- **Use async/await** — Prefer async/await over Promise.then()
-- **Add comments only for non-obvious logic** — Code should be self-documenting
+Use the [GitHub issues](https://github.com/alexseymer/r-best-practice-mcp/issues) and the issue templates in
+[.github/ISSUE_TEMPLATE](.github/ISSUE_TEMPLATE). For a bug, include the steps to reproduce, expected and actual
+behavior, your environment (Node version, OS) and any error messages. For a feature, describe the use case, a
+proposed solution and the alternatives you considered. Questions are welcome as issues too.
 
-### Project Structure
+Security problems: see [SECURITY.md](SECURITY.md).
 
-New features should follow the existing structure:
-- **Engine components** go in `src/engine/`
-- **Data/knowledge** goes in `src/data/`
-- **Types** go in `src/types/`
-- **Utilities** go in `src/utils/`
-- **Tests** go in `tests/unit/`
-
-### Adding Features
-
-#### Adding a Best Practice
-
-Practices live in `src/data/practices/<workflow>.ts`. A practice is plain data. See the
-[Contributing](README.md#contributing) section in the README for the required fields and a short checklist.
-Read [docs/r-best-practices-dossier.md](docs/r-best-practices-dossier.md) before you add or change a practice,
-and [CLAUDE.md](CLAUDE.md) for how practices, rules and tests stay consistent.
-
-- New practices should use `enforcement: 'guidance'`. Automated checks need a matching rule in
-  `src/engine/rules/` and tests under `tests/unit/rules/` (often a separate follow-up).
-- `tests/unit/practice-content.test.ts` requires `details`, distinct good/bad examples and at least one
-  `https` reference.
-- Prefer a focused PR: practice data alone when possible; include rule code only when the check ships with it.
-
-Before you open a PR:
+## Development tips
 
 ```bash
-npm test -- practice-content
-npm run build
+npm run build && node --inspect-brk dist/index.js   # attach a debugger to the stdio server
+time npm test -- mcp-surface                       # time one test file
 ```
 
-#### Adding a Workflow Validator
-
-In `src/engine/validator.ts`:
-
-1. Add a new case in the `validateProject()` switch statement
-2. Implement a `validateNewWorkflow()` method
-3. Add comprehensive tests in `tests/unit/validator.test.ts`
-
-```typescript
-case 'new-workflow':
-  findings.push(...(await this.validateNewWorkflow(dirPath)));
-  break;
-
-private async validateNewWorkflow(dirPath: string): Promise<Finding[]> {
-  const findings: Finding[] = [];
-  // Implementation here
-  return findings;
-}
-```
-
-#### Adding a Template Generator
-
-In `src/engine/template-generator.ts`:
-
-1. Add a new case in the `generate()` method
-2. Implement a `generateNewWorkflow()` method
-3. Add tests in `tests/unit/template-generator.test.ts`
-
-#### Adding an MCP Tool
-
-In `src/server.ts`:
-
-1. Add tool definition to `handleListTools()`
-2. Add case in `handleCallTool()` switch statement
-3. Implement handler method
-4. Document in README.md
-
-## Testing
-
-### Writing Tests
-
-All new code must include tests:
-
-```bash
-npm test                          # Run all tests
-npm run test:watch                # Watch mode
-npm test -- specific.test.ts      # Run specific file
-```
-
-### Test Guidelines
-
-- **Name tests clearly** — `should validate R package structure`
-- **Test happy path** — Normal case with valid input
-- **Test error cases** — Missing files, invalid input, edge cases
-- **Use fixtures** — Leverage `tests/fixtures/setup.ts` for test data
-- **Aim for 90%+ coverage** — Run `npm test` to see coverage report
-
-### Coverage Thresholds
-
-Current requirements:
-- **Statements**: 70%
-- **Branches**: 70%
-- **Functions**: 70%
-- **Lines**: 70%
-
-New code should aim for 90%+ coverage.
-
-## Commit Messages
-
-Follow this format:
-
-```
-[TYPE] Brief description (max 50 chars)
-
-Longer explanation if needed. Wrap at 72 characters.
-Explain the problem this commit solves.
-
-- Bullet points for key changes
-- Added: new files/functions
-- Modified: existing components
-- Removed: deleted code
-
-Fixes #123
-Related to #456
-```
-
-### Types
-
-- **feat**: New feature
-- **fix**: Bug fix
-- **docs**: Documentation changes
-- **test**: Test additions/modifications
-- **refactor**: Code restructuring without behavior changes
-- **perf**: Performance improvements
-- **chore**: Build, dependencies, tooling
-
-### Examples
-
-```
-feat: Add validation for R Markdown files
-
-- Implement validateRmdFile() method
-- Check for YAML header presence
-- Add 4 test cases
-
-test: Add 10 new tests for template generator
-
-docs: Update README with template examples
-
-fix: Correct detection confidence scoring for packages
-```
-
-## Submitting Changes
-
-### Before Submitting
-
-1. **Run tests** — `npm test` (must pass)
-2. **Check build** — `npm run build` (no errors)
-3. **Lint code** — Code should follow style guidelines
-4. **Update documentation** — Add/update docstrings and README
-
-### Pull Request Process
-
-1. **Create feature branch** from `claude/development-assistance-e1oir2`
-2. **Make focused commits** — One feature per commit when possible
-3. **Push to your fork** — `git push origin feature/your-feature`
-4. **Open Pull Request** — Include:
-   - Clear title describing the change
-   - Description of what and why
-   - Reference related issues (#123)
-   - Summary of testing done
-
-### PR Template
-
-```markdown
-## What
-Brief description of changes.
-
-## Why
-Motivation and context for the change.
-
-## How
-Approach and implementation details.
-
-## Testing
-How was this tested? Include test case examples.
-
-## Checklist
-- [ ] Tests added/updated
-- [ ] Tests pass with good coverage
-- [ ] Code builds without errors
-- [ ] Documentation updated
-- [ ] Follows code style guidelines
-- [ ] Commits have clear messages
-```
-
-## Review Process
-
-- At least one maintainer review required
-- Automated tests must pass
-- Code coverage must meet thresholds
-- Constructive feedback will be provided
-- Discussions encouraged for design decisions
-
-## Common Contributions
-
-### Bug Reports
-
-Report bugs with:
-- Steps to reproduce
-- Expected behavior
-- Actual behavior
-- Environment (Node version, OS, etc.)
-- Relevant error messages
-
-### Feature Requests
-
-Describe features with:
-- Use case and motivation
-- Proposed solution (if any)
-- Alternatives considered
-- Examples or mockups
-
-### Documentation
-
-Improvements to README.md, CLAUDE.md, or docstrings are always welcome!
-
-## Development Tips
-
-### Debugging
-
-```bash
-# Set DEBUG environment variable
-DEBUG=* npm test
-
-# Use node debugger
-node --inspect-brk dist/index.js
-
-# Check logs
-npm run build && node dist/index.js 2>&1 | grep ERROR
-```
-
-### Performance Profiling
-
-```bash
-# Time a test
-time npm test -- specific.test.ts
-
-# Memory usage
-node --expose-gc node_modules/.bin/jest --forceExit
-```
-
-## Questions?
-
-- **Documentation**: Check CLAUDE.md for architecture details
-- **Code examples**: Look at existing tests and implementations
-- **GitHub Issues**: Search for related discussions
-- **Discussions**: Start a GitHub Discussion for questions
-- **Release**: See [PUBLISH.md](./PUBLISH.md) for the release steps
-
-## Project Structure Reference
-
-```
-src/index.ts, src/server.ts     MCP server: tools, prompts, resources
-src/tools/schemas.ts            the three tools
-src/prompts.ts                  guided project prompts
-src/resources.ts                practices as resources
-src/create-project.ts           project creation and name rules
-src/engine/                     detector, validator, rules, templates
-src/data/                       knowledge base and the practices
-tests/                          unit, regression and fixture tests
-```
-
-## Recognition
-
-Contributors are recognized in:
-- Git commit history
-- GitHub contributors page
-- Project release notes
-
-Thank you for contributing to improve R development practices! 🎉
+## Questions and further reading
+
+- Architecture and conventions: [CLAUDE.md](CLAUDE.md)
+- Product and scope: [SPEC.md](SPEC.md)
+- Hosted mode: [HOSTING.md](HOSTING.md)
+- Release steps: [PUBLISH.md](PUBLISH.md)
+- Questions: [GitHub issues](https://github.com/alexseymer/r-best-practice-mcp/issues)
+
+Thank you for contributing to better R development practices!
